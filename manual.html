@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual & ATS Operations Guide — DPD AI Resume Builder</title>
+    <meta name="description" content="Complete step-by-step user manual for DPD AI Resume Builder. Master 100% ATS compliance, 4-country formats (India, USA, UK, Dubai), live keyword matching, PDF/Word exports, and pass recovery.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            light: '#F5DA9B',
+                            DEFAULT: '#DFB76C',
+                            dark: '#C5A059'
+                        },
+                        obsidian: {
+                            900: '#070D09',
+                            800: '#0A140E',
+                            700: '#112219',
+                            600: '#183124'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070D09;
+            color: #EDE8DE;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #F5DA9B 0%, #DFB76C 50%, #C5A059 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #DFB76C 0%, #C5A059 100%);
+        }
+        .card-luxury {
+            background: rgba(10, 20, 14, 0.85);
+            border: 1px solid rgba(223, 183, 108, 0.25);
+            backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+        }
+        .card-luxury:hover {
+            border-color: rgba(223, 183, 108, 0.55);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(223, 183, 108, 0.12);
+        }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #0A140E; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #224431; border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #3A7455; }
+        
+        .code-pill {
+            background: #070D09;
+            border: 1px solid #183124;
+            color: #DFB76C;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body class="custom-scroll antialiased selection:bg-[#DFB76C] selection:text-[#070D09]">
+
+    <!-- TOP STICKY NAVBAR -->
+    <header class="sticky top-0 z-50 bg-[#070D09]/95 backdrop-blur-md border-b border-[#183124] px-4 lg:px-8 py-3.5 transition-all">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2.5 text-white hover:opacity-90 transition-opacity">
+                <img src="logo.png" alt="DPD AI Resume Logo" class="w-8 h-8 rounded-lg object-contain border border-[#DFB76C]/40 shadow-sm" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'20\' fill=\'%23070D09\' stroke=\'%23DFB76C\' stroke-width=\'4\'/><text x=\'50\' y=\'65\' font-family=\'sans-serif\' font-weight=\'900\' font-size=\'26\' fill=\'%23DFB76C\' text-anchor=\'middle\'>DPD</text></svg>';">
+                <span class="font-black text-sm sm:text-base tracking-wide flex items-center gap-1.5">
+                    <span>DPD <span class="text-gold-gradient">AI</span> RESUME</span>
+                    <span class="text-[10px] text-emerald-400 font-bold bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded-full uppercase tracking-wider">Manual</span>
+                </span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6 text-xs text-[#C2D1C7] font-semibold">
+                <a href="#quickstart" class="hover:text-[#DFB76C] transition-colors">Quick Start</a>
+                <a href="#country-standards" class="hover:text-[#DFB76C] transition-colors">4 Country Formats</a>
+                <a href="#ats-audit" class="hover:text-[#DFB76C] transition-colors">ATS Meter & AI</a>
+                <a href="#export-guide" class="hover:text-[#DFB76C] transition-colors">PDF & Word Export</a>
+                <a href="#plans" class="hover:text-[#DFB76C] transition-colors">Plans & Passes</a>
+                <a href="#faq" class="hover:text-[#DFB76C] transition-colors">FAQ</a>
+            </nav>
+
+            <!-- Action Button -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold-gradient text-[#070D09] font-black text-xs sm:text-sm hover:scale-[1.03] active:scale-[0.98] transition-all shadow-[0_4px_16px_rgba(223,183,108,0.35)]">
+                    <span>Launch Studio</span>
+                    <span>➔</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO HEADER -->
+    <section class="relative overflow-hidden py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-[#183124]">
+        <!-- Ambient background glows -->
+        <div class="pointer-events-none absolute top-[-20%] left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-gradient-to-b from-[#DFB76C]/12 to-transparent rounded-full blur-[140px]"></div>
+        
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#112219] border border-[#DFB76C]/40 text-[#DFB76C] text-[11px] font-bold uppercase tracking-widest mb-4">
+                <span>📖 User Manual & Comprehensive Guide</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                Mastering Your <span class="text-gold-gradient">DPD AI Resume Builder</span>
+            </h1>
+            <p class="mt-4 text-sm sm:text-base text-[#C2D1C7] max-w-2xl mx-auto leading-relaxed">
+                Step-by-step instructions to create, optimize, and export flawless 100% ATS-compliant resumes for <b>India, USA, UK, and Dubai (UAE)</b>.
+            </p>
+
+            <!-- Quick Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mt-8">
+                <div class="card-luxury p-3.5 rounded-2xl text-center">
+                    <span class="block text-2xl font-black text-[#DFB76C]">100%</span>
+                    <span class="block text-[11px] text-slate-400 font-medium">ATS Parsable</span>
+                </div>
+                <div class="card-luxury p-3.5 rounded-2xl text-center">
+                    <span class="block text-2xl font-black text-emerald-400">4</span>
+                    <span class="block text-[11px] text-slate-400 font-medium">Global Standards</span>
+                </div>
+                <div class="card-luxury p-3.5 rounded-2xl text-center">
+                    <span class="block text-2xl font-black text-blue-400">PDF & Word</span>
+                    <span class="block text-[11px] text-slate-400 font-medium">Dual Native Export</span>
+                </div>
+                <div class="card-luxury p-3.5 rounded-2xl text-center">
+                    <span class="block text-2xl font-black text-amber-300">₹39 / ₹99</span>
+                    <span class="block text-[11px] text-slate-400 font-medium">Affordable Passes</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN MANUAL CONTENT CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- 1. QUICK START: TWO WAYS TO BUILD -->
+        <section id="quickstart" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">1</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Quick Start: Two Ways to Build Your Resume</h2>
+                    <p class="text-xs text-slate-400">Choose the workflow that fits your starting point.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Method A: Upload & Extract -->
+                <div class="card-luxury p-6 rounded-2xl space-y-4 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl font-bold">📄</div>
+                    <h3 class="text-lg font-black text-slate-100">Method A: Upload Existing Resume (Fastest)</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Already have a resume in PDF, Word (.docx), or Text format? Let our dual-engine parser extract everything into clean structured data automatically.
+                    </p>
+                    <ol class="space-y-2.5 text-xs text-slate-300 list-decimal list-inside font-medium">
+                        <li>On the Cover Page or Studio header, click <span class="code-pill">Upload Resume (PDF/DOCX)</span>.</li>
+                        <li>Select your file. The parser runs client-side text extraction (via <span class="code-pill">PDF.js</span> or <span class="code-pill">Mammoth.js</span>).</li>
+                        <li>The system maps your Name, Title, Experience, Projects, Education, and Skills into their respective sections.</li>
+                        <li>Review and refine the fields in the left-hand editor panel.</li>
+                    </ol>
+                    <div class="p-3 bg-blue-950/40 border border-blue-800/50 rounded-xl text-[11px] text-blue-200">
+                        💡 <b>Tip:</b> If AI API key is not configured, our high-precision rule-based local parser automatically handles the extraction offline!
+                    </div>
+                </div>
+
+                <!-- Method B: Build From Scratch -->
+                <div class="card-luxury p-6 rounded-2xl space-y-4 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold">✍️</div>
+                    <h3 class="text-lg font-black text-slate-100">Method B: Build From Scratch / Load Sample</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Want complete control or building your very first resume? Start with a blank canvas or pre-populate with an executive sample profile.
+                    </p>
+                    <ol class="space-y-2.5 text-xs text-slate-300 list-decimal list-inside font-medium">
+                        <li>Click <span class="code-pill">Launch Resume Studio</span> to enter the editor directly.</li>
+                        <li>Click <span class="code-pill">Load Sample Profile</span> if you want pre-filled bullet points, projects, and skills to edit.</li>
+                        <li>Fill in your Personal Information (Name, Contact, Target Title, Location).</li>
+                        <li>Add your Work Experience items using action verbs and measurable results.</li>
+                    </ol>
+                    <div class="p-3 bg-emerald-950/40 border border-emerald-800/50 rounded-xl text-[11px] text-emerald-200">
+                        💾 <b>Continuous Auto-Save:</b> Every keystroke is saved immediately to your browser's encrypted local cache. You will never lose your progress!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. FOUR COUNTRY ATS STANDARDS -->
+        <section id="country-standards" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">2</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">4-Country ATS Standards & Compliance Guide</h2>
+                    <p class="text-xs text-slate-400">Every country's Applicant Tracking Systems and recruiters adhere to distinct legal and visual guidelines.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- India -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🇮🇳</span>
+                        <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-amber-900/50 text-amber-300 border border-amber-700/50">India Corporate</span>
+                    </div>
+                    <h3 class="font-black text-sm text-slate-100">India Standard</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><b>Paper Size:</b> Standard A4.</li>
+                        <li><b>Length:</b> 1 to 2 pages allowed.</li>
+                        <li><b>Key Sections:</b> Academic degrees with years, technical tools, notice period & current location.</li>
+                        <li><b>Language:</b> Indian English corporate terminology.</li>
+                    </ul>
+                </div>
+
+                <!-- USA -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3 border-[#DFB76C]/40">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🇺🇸</span>
+                        <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-blue-900/50 text-blue-300 border border-blue-700/50">USA 1-Page Letter</span>
+                    </div>
+                    <h3 class="font-black text-sm text-slate-100">USA Standard (Strict)</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><b>Paper Size:</b> US Letter (8.5 × 11 in).</li>
+                        <li><b>Length:</b> Strictly 1 Page (compact typography).</li>
+                        <li><b>EEO Laws:</b> NO photos, NO gender, NO age, NO marital status.</li>
+                        <li><b>Style:</b> High-impact action verbs (Spearheaded, Automated) + metric quantification ($, %, numbers).</li>
+                    </ul>
+                </div>
+
+                <!-- UK -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🇬🇧</span>
+                        <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-purple-900/50 text-purple-300 border border-purple-700/50">UK Executive CV</span>
+                    </div>
+                    <h3 class="font-black text-sm text-slate-100">UK Standard</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><b>Paper Size:</b> A4 Standard.</li>
+                        <li><b>Length:</b> 2-page detailed executive dossier.</li>
+                        <li><b>Spelling:</b> British English spelling (e.g. centralised, specialised, behavioural).</li>
+                        <li><b>Focus:</b> Commercial delivery, governance, and stakeholder management.</li>
+                    </ul>
+                </div>
+
+                <!-- Dubai -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🇦🇪</span>
+                        <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded bg-emerald-900/50 text-emerald-300 border border-emerald-700/50">Dubai Dossier</span>
+                    </div>
+                    <h3 class="font-black text-sm text-slate-100">Dubai (UAE) Standard</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><b>Paper Size:</b> A4 Standard.</li>
+                        <li><b>Photo:</b> Formal executive headshot allowed (toggle in Personal section).</li>
+                        <li><b>Key Details:</b> Current visa status, driving license, languages spoken, nationality.</li>
+                        <li><b>Focus:</b> Multi-cultural team leadership and operational scaling.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="p-4 bg-[#0A140E] border border-[#183124] rounded-2xl text-xs text-[#C2D1C7] flex items-center gap-3">
+                <span class="text-xl">🔄</span>
+                <span><b>Instant Country Switching:</b> Click any of the 4 country tabs at the top of the Studio to instantly re-format layout, margins, date formats, and compliance requirements without losing a single character of your data!</span>
+            </div>
+        </section>
+
+        <!-- 3. LIVE ATS AUDIT & 1-CLICK AI OPTIMIZER -->
+        <section id="ats-audit" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">3</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Live ATS Score Meter & 1-Click AI Bullet Optimizer</h2>
+                    <p class="text-xs text-slate-400">Beat corporate applicant filters before a human recruiter even opens your file.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="text-[#DFB76C] font-black text-sm">STEP 1: Target Job Description</div>
+                    <h3 class="text-sm font-bold text-white">Paste the Job Description</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Go to the <b>ATS Scanner & Keyword Matching</b> section on the left sidebar. Paste the job posting or requirements from LinkedIn, Indeed, or Naukri.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="text-[#DFB76C] font-black text-sm">STEP 2: Real-Time Audit</div>
+                    <h3 class="text-sm font-bold text-white">Analyze Score & Missing Skills</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Click <span class="code-pill">Run Live ATS Scan</span>. The engine cross-references your resume against the target role and displays an instant score (0–100%) and a list of missing keywords.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="card-luxury p-5 rounded-2xl space-y-3">
+                    <div class="text-[#DFB76C] font-black text-sm">STEP 3: 1-Click AI Boost</div>
+                    <h3 class="text-sm font-bold text-white">Transform Bullet Points</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        In any Work Experience item, click <span class="code-pill">⚡ Optimize with AI</span>. The system rewrites weak duties into power bullets starting with action verbs, integrated skills, and measurable impact metrics.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-amber-950/30 border border-amber-600/40 rounded-2xl text-xs text-amber-200">
+                ⭐ <b>Free AI Trial:</b> Every user gets <b>1 Free AI Bullet Optimization Sample</b> to experience the transformation before deciding to unlock the ₹39 Weekly Pass or ₹99 Monthly Pass!
+            </div>
+        </section>
+
+        <!-- 4. CLEAN EXPORT: PDF & WORD GUIDE -->
+        <section id="export-guide" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">4</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Clean PDF & Microsoft Word (.doc) Export Guide</h2>
+                    <p class="text-xs text-slate-400">How to get a pristine, publication-grade document without browser clutter.</p>
+                </div>
+            </div>
+
+            <!-- PDF Printer Settings Box -->
+            <div class="card-luxury p-6 rounded-2xl space-y-4">
+                <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                    <span>🖨️</span>
+                    <span>Crucial Browser Print to PDF Settings (Chrome, Edge, Safari, Brave)</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    When you click <span class="code-pill">Download Clean PDF</span> (or press <span class="code-pill">Ctrl + P</span> / <span class="code-pill">Cmd + P</span>), your browser opens the system print dialog. To ensure the PDF looks 100% professional and clean:
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-slate-400 font-semibold mb-1">Destination</span>
+                        <span class="block text-white font-bold">Save as PDF</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-slate-400 font-semibold mb-1">Layout</span>
+                        <span class="block text-white font-bold">Portrait</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-slate-400 font-semibold mb-1">Paper Size</span>
+                        <span class="block text-white font-bold">A4 (or US Letter for USA)</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-slate-400 font-semibold mb-1">Margins</span>
+                        <span class="block text-emerald-400 font-bold">None (or Default)</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-amber-600/50">
+                        <span class="block text-amber-400 font-semibold mb-1">Headers and Footers</span>
+                        <span class="block text-amber-300 font-black">UNCHECK ❌ (Very Important!)</span>
+                        <span class="block text-[10px] text-slate-400 mt-1">Prevents browser URL & date printing</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-slate-400 font-semibold mb-1">Background Graphics</span>
+                        <span class="block text-emerald-400 font-bold">CHECKED ✓</span>
+                        <span class="block text-[10px] text-slate-400 mt-1">Ensures accent lines and styling render</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#183124] flex items-center justify-between text-xs text-slate-300">
+                    <span><b>Native Microsoft Word (.doc) Export:</b> Click <span class="code-pill">Export Word (.doc)</span> to download a 100% editable file formatted with standard Microsoft Word table and paragraph specifications.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SUBSCRIPTION PLANS & PASS RESTORATION -->
+        <section id="plans" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">5</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Subscription Plans & How to Restore Access</h2>
+                    <p class="text-xs text-slate-400">Fair, transparent pricing with automatic receipt-based activation.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Free Tier -->
+                <div class="card-luxury p-6 rounded-2xl space-y-4">
+                    <div class="text-slate-400 text-xs font-bold uppercase tracking-wider">Starter</div>
+                    <h3 class="text-xl font-black text-white">Free Preview</h3>
+                    <div class="text-3xl font-black text-slate-300">₹0</div>
+                    <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                        <li>Unlimited resume building & editing</li>
+                        <li>Continuous local auto-save</li>
+                        <li>1 Free AI Bullet Point optimization</li>
+                        <li>Live ATS score calculation</li>
+                        <li>Sample watermarked preview export</li>
+                    </ul>
+                </div>
+
+                <!-- Weekly Pass -->
+                <div class="card-luxury p-6 rounded-2xl space-y-4 border-[#DFB76C]/60 relative">
+                    <span class="absolute top-4 right-4 text-[10px] bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Most Popular</span>
+                    <div class="text-[#DFB76C] text-xs font-bold uppercase tracking-wider">7 Days Access</div>
+                    <h3 class="text-xl font-black text-white">Weekly Access Pass</h3>
+                    <div class="text-3xl font-black text-[#DFB76C]">₹39 <span class="text-xs text-slate-400 font-normal">/ week</span></div>
+                    <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                        <li><b>7 Days Unlimited Clean Downloads</b></li>
+                        <li>100% Unwatermarked Official ATS PDF</li>
+                        <li>Editable Word (.doc) Exports</li>
+                        <li>Unlimited AI Bullet Optimizations</li>
+                        <li>All 4 Country Standards Unlocked</li>
+                    </ul>
+                </div>
+
+                <!-- Monthly Pass -->
+                <div class="card-luxury p-6 rounded-2xl space-y-4 border-emerald-500/50">
+                    <div class="text-emerald-400 text-xs font-bold uppercase tracking-wider">30 Days Access</div>
+                    <h3 class="text-xl font-black text-white">Monthly Access Pass</h3>
+                    <div class="text-3xl font-black text-emerald-400">₹99 <span class="text-xs text-slate-400 font-normal">/ month</span></div>
+                    <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                        <li><b>30 Days Unlimited Clean Downloads</b></li>
+                        <li>Ideal for active job searches across companies</li>
+                        <li>Unlimited Cover Letter generations</li>
+                        <li>Priority ATS compliance updates</li>
+                        <li>Continuous cloud backup support</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pass Restoration Guide -->
+            <div class="card-luxury p-6 rounded-2xl space-y-4">
+                <h3 class="text-base font-black text-white flex items-center gap-2">
+                    <span>🔑</span>
+                    <span>How to Restore Access if You Changed Browsers or Cleared Cache</span>
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    When you complete payment via Razorpay, your access pass is activated <b>automatically</b> upon redirect. If you ever switch browsers, open incognito, or clear your history, you do NOT need to pay again:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-[#DFB76C] font-bold mb-1">Step 1: Get Payment ID</span>
+                        <span class="text-slate-300">Look at the SMS or email confirmation sent by Razorpay. Find your Payment ID starting with <span class="code-pill">pay_...</span>.</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-[#DFB76C] font-bold mb-1">Step 2: Open Restore Screen</span>
+                        <span class="text-slate-300">Click <b>Download Clean PDF</b>. In the payment popup, click the link: <b>"Already Paid? Enter Payment ID / Passcode ➔"</b>.</span>
+                    </div>
+                    <div class="bg-[#070D09] p-3 rounded-xl border border-[#183124]">
+                        <span class="block text-[#DFB76C] font-bold mb-1">Step 3: Activate Instantly</span>
+                        <span class="text-slate-300">Paste your <span class="code-pill">pay_...</span> ID and click <b>Activate Access ✓</b>. Your active pass will instantly restore!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. AI STUDIO CONFIGURATION (FREE GEMINI KEY) -->
+        <section id="ai-key" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-3 border-b border-[#183124] pb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">6</span>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Google Gemini AI Configuration (100% Free Option)</h2>
+                    <p class="text-xs text-slate-400">Power your resume with your own dedicated Google AI Studio API key at zero cost.</p>
+                </div>
+            </div>
+
+            <div class="card-luxury p-6 rounded-2xl space-y-4">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    While DPD AI Resume Builder includes built-in offline parsing and bullet generation, you can also link your own <b>free Google Gemini API key</b> for unlimited, cutting-edge AI generation:
+                </p>
+                <ol class="space-y-3 text-xs text-slate-300 list-decimal list-inside font-medium">
+                    <li>Visit Google AI Studio at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline font-bold">aistudio.google.com/app/apikey</a> and sign in with your Google account.</li>
+                    <li>Click <b>Create API Key</b>. Google gives free API quota for personal and developer use.</li>
+                    <li>Copy your API key (starts with <span class="code-pill">AIzaSy...</span>).</li>
+                    <li>In the DPD AI Resume Studio top bar, click <b>⚙️ AI Settings</b>.</li>
+                    <li>Paste your key and click <b>Save Key Locally</b>. Your key is stored securely in your browser's private local storage and never transmitted to our servers.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 7. FREQUENTLY ASKED QUESTIONS (INTERACTIVE SEARCH) -->
+        <section id="faq" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b border-[#183124] pb-4 flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-gold-gradient text-slate-950 font-black text-lg flex items-center justify-center shadow-md">7</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-white">Frequently Asked Questions</h2>
+                        <p class="text-xs text-slate-400">Answers to common questions regarding formatting, payments, and compatibility.</p>
+                    </div>
+                </div>
+
+                <!-- Live Search Box -->
+                <div class="w-full sm:w-64">
+                    <input type="text" id="faqSearchInput" oninput="filterFaqItems(this.value)" placeholder="Search FAQ questions..." class="w-full px-3.5 py-2 rounded-xl bg-[#0A140E] border border-[#183124] text-xs text-white placeholder-slate-500 focus:border-[#DFB76C] focus:outline-none transition-colors">
+                </div>
+            </div>
+
+            <div id="faqContainer" class="space-y-3">
+                <!-- Q1 -->
+                <div class="faq-item card-luxury p-4 rounded-xl space-y-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center justify-between cursor-pointer" onclick="toggleFaq(this)">
+                        <span>Will my resume pass Applicant Tracking Systems like Workday, Taleo, and Greenhouse?</span>
+                        <span class="text-xs text-[#DFB76C]">▼</span>
+                    </h3>
+                    <div class="faq-answer text-xs text-slate-300 leading-relaxed pt-2 border-t border-[#183124]">
+                        Yes, 100%. DPD AI Resume uses semantic, single-column and dual-column layouts without nested graphics, unreadable text boxes, or floating layers. All section headings and bullet structures follow the exact parsing specifications of Workday, Taleo, Greenhouse, Lever, and SAP SuccessFactors.
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="faq-item card-luxury p-4 rounded-xl space-y-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center justify-between cursor-pointer" onclick="toggleFaq(this)">
+                        <span>I paid ₹39 or ₹99, but how do I get my download?</span>
+                        <span class="text-xs text-[#DFB76C]">▼</span>
+                    </h3>
+                    <div class="faq-answer text-xs text-slate-300 leading-relaxed pt-2 border-t border-[#183124]">
+                        Upon completing checkout on Razorpay, you are automatically redirected back to DPD AI Resume with your pass active. Your download initiates automatically. If you ever close the window, simply click "Download Clean PDF", click "Already Paid?", and enter your Razorpay payment ID (from SMS/email).
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="faq-item card-luxury p-4 rounded-xl space-y-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center justify-between cursor-pointer" onclick="toggleFaq(this)">
+                        <span>Why does my PDF printout show the page URL and current date?</span>
+                        <span class="text-xs text-[#DFB76C]">▼</span>
+                    </h3>
+                    <div class="faq-answer text-xs text-slate-300 leading-relaxed pt-2 border-t border-[#183124]">
+                        This is caused by your browser's default print header setting. In your browser print dialog, look for <b>More Settings</b>, and <b>UNCHECK "Headers and Footers"</b>. Also set Margins to <b>"None"</b>. This ensures a clean, professional document.
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="faq-item card-luxury p-4 rounded-xl space-y-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center justify-between cursor-pointer" onclick="toggleFaq(this)">
+                        <span>Is my personal and resume data private and secure?</span>
+                        <span class="text-xs text-[#DFB76C]">▼</span>
+                    </h3>
+                    <div class="faq-answer text-xs text-slate-300 leading-relaxed pt-2 border-t border-[#183124]">
+                        Completely. DPD AI Resume Builder is built on a <b>local-first privacy architecture</b>. Your personal contact details, work history, and documents are stored exclusively in your browser's local sandbox (<span class="code-pill">localStorage</span>). We never store or sell your resume data.
+                    </div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="faq-item card-luxury p-4 rounded-xl space-y-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center justify-between cursor-pointer" onclick="toggleFaq(this)">
+                        <span>Can I switch between India, USA, UK, and Dubai formats?</span>
+                        <span class="text-xs text-[#DFB76C]">▼</span>
+                    </h3>
+                    <div class="faq-answer text-xs text-slate-300 leading-relaxed pt-2 border-t border-[#183124]">
+                        Yes! You can click any of the 4 country buttons anytime. All your experience, skills, and personal information are preserved while the layout dynamically reorganizes to adhere to that country's ATS requirements.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. SUPPORT & FEEDBACK -->
+        <section class="card-luxury p-8 rounded-3xl text-center space-y-4 border-[#DFB76C]/40">
+            <div class="w-12 h-12 rounded-2xl bg-gold-gradient text-slate-950 font-black text-2xl flex items-center justify-center mx-auto shadow-lg">👑</div>
+            <h2 class="text-2xl font-black text-white">Need Dedicated Support or Have Feedback?</h2>
+            <p class="text-xs text-[#C2D1C7] max-w-xl mx-auto leading-relaxed">
+                Created by <b>Dipangshu Mukherjee</b>. Dedicated to empowering job seekers with executive-level career tools.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gold-gradient text-slate-950 font-black text-xs sm:text-sm hover:scale-[1.03] transition-all shadow-md">
+                    <span>Back to Resume Studio ➔</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-[#183124] py-8 text-center text-xs text-slate-500 bg-[#070D09]">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <img src="logo.png" alt="DPD Logo" class="w-5 h-5 rounded object-contain border border-[#DFB76C]/30" onerror="this.style.display='none'">
+                <span>© 2026 DPD AI Resume Builder by <b>Dipangshu Mukherjee</b>. All Rights Reserved.</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="hover:text-[#DFB76C] transition-colors">Resume Studio</a>
+                <span>•</span>
+                <a href="#quickstart" class="hover:text-[#DFB76C] transition-colors">Top of Page</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT -->
+    <script>
+        function toggleFaq(header) {
+            const answer = header.nextElementSibling;
+            const arrow = header.querySelector('span:last-child');
+            if (answer.style.display === 'none' || !answer.style.display) {
+                answer.style.display = 'block';
+                if (arrow) arrow.innerText = '▲';
+            } else {
+                answer.style.display = 'none';
+                if (arrow) arrow.innerText = '▼';
+            }
+        }
+
+        function filterFaqItems(query) {
+            const q = (query || '').toLowerCase().trim();
+            const items = document.querySelectorAll('.faq-item');
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if (!q || text.includes(q)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
