@@ -50,7 +50,7 @@
     </script>
 
     <!-- Google Search Console Site Verification -->
-    <meta name="google-site-verification" content="GSC_VERIFICATION_CODE_HERE" />
+    <meta name="google-search-console" content="GSC_VERIFICATION_CODE_HERE" />
     <!-- Official Legal Protection & Copyright Metadata -->
     <meta name="copyright" content="© 2026 DPD AI Resume Builder by Dipangshu Mukherjee. All Rights Reserved." />
     <meta name="author" content="Dipangshu Mukherjee" />
@@ -407,15 +407,13 @@
                 }
             });
 
-            // Lightweight debugger pause if DevTools is opened via browser top menu
+            // Non-intrusive DevTools check & copyright protection banner
             setInterval(function() {
-                const t0 = performance.now();
-                /* debugger breakpoint */
-                debugger;
-                if (performance.now() - t0 > 120) {
+                const threshold = 160;
+                if ((window.outerWidth - window.innerWidth > threshold) || (window.outerHeight - window.innerHeight > threshold)) {
                     logCopyrightBanner();
                 }
-            }, 2000);
+            }, 2500);
         })();
 
         // 4. WATERMARK MUTATION OBSERVER (Prevents deleting watermark via inspector)
@@ -452,7 +450,7 @@
                 '127.0.0.1',
                 '0.0.0.0'
             ];
-            const isAuthorized = authorized.includes(host) || host.endsWith('.vercel.app') || host === '';
+            const isAuthorized = authorized.includes(host) || host.endsWith('.vercel.app') || host === '' || host.startsWith('192.168.') || host.startsWith('10.') || host.endsWith('.local');
             if (!isAuthorized) {
                 window.addEventListener('DOMContentLoaded', function() {
                     document.body.innerHTML = 
@@ -501,7 +499,7 @@
             
             <!-- Logo Emblem & Prestige Category Tag -->
             <div class="relative inline-block mb-4">
-                <img src="logo.png" alt="DPD AI Resume Logo" class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.7),0_0_25px_rgba(223,183,108,0.3)] border border-[#DFB76C]/40 mx-auto transition-transform hover:scale-105 duration-300">
+                <img src="logo.png" alt="DPD AI Resume Logo" class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.7),0_0_25px_rgba(223,183,108,0.3)] border border-[#DFB76C]/40 mx-auto transition-transform hover:scale-105 duration-300" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'20\' fill=\'%23070D09\' stroke=\'%23DFB76C\' stroke-width=\'3\'/><polygon points=\'30,45 25,32 40,38 50,26 60,38 75,32 70,45\' fill=\'%23DFB76C\'/><text x=\'50\' y=\'68\' font-family=\'sans-serif\' font-weight=\'900\' font-size=\'22\' fill=\'white\' text-anchor=\'middle\'>DPD</text><text x=\'50\' y=\'84\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'12\' fill=\'%23DFB76C\' text-anchor=\'middle\'>AI</text></svg>';">
             </div>
 
             <div>
@@ -543,6 +541,9 @@
                     <span id="btnCoverUploadText">Upload & Check ATS Score Free</span>
                     <span class="text-[10px] bg-emerald-400 text-slate-950 font-black px-1.5 py-0.5 rounded shadow">⚡ Free</span>
                 </button>
+                <a href="manual.html" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto py-4 px-6 rounded-2xl bg-[#0A140E]/90 hover:bg-[#112219] border border-[#DFB76C]/40 hover:border-[#DFB76C] text-[#DFB76C] font-bold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:scale-[1.02]">
+                    <span>📖 User Manual</span>
+                </a>
             </div>
             <div class="flex items-center justify-center gap-3 text-xs text-[#8FA897] mt-2">
                 <span>✓ 100% Free to Build</span>
@@ -704,6 +705,8 @@
                 <span>•</span>
                 <span>Used by candidates landing offers across US, UK, Gulf & India tech companies</span>
                 <span>•</span>
+                <a href="manual.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#DFB76C] hover:underline cursor-pointer transition-colors duration-150">📖 User Manual</a>
+                <span>•</span>
                 <button type="button" onclick="openPrivacyPolicyModal()" class="hover:text-[#DFB76C] hover:underline cursor-pointer transition-colors duration-150">🔒 Privacy Policy</button>
             </div>
         </div>
@@ -715,6 +718,9 @@
             <img src="logo.png" alt="DPD Logo" class="w-5 h-5 rounded object-contain inline-block border border-[#DFB76C]/30" onerror="this.style.display='none'">
             <span>DPD <span class="text-gold-gradient font-black">AI</span> RESUME</span>
         </span>
+        <a href="manual.html" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DFB76C]/10 hover:bg-[#DFB76C]/20 border border-[#DFB76C]/30 text-[#DFB76C] text-[11px] font-bold transition-all no-print" title="Open Complete User Manual & ATS Guide">
+            <span>📖</span> <span>User Manual</span>
+        </a>
         <span id="subscriptionStatusBadge" onclick="handleSubscriptionBadgeClick()" title="Click to view status or restore access" class="text-[10px] font-semibold uppercase tracking-[0.12em] rounded-full px-3 py-1 cursor-pointer hover:opacity-90 transition-opacity" style="background:#112219; color:#C2D1C7; border:1px solid #183124;">Checking access...</span>
         <!-- Continuous Auto-Save Status Indicator -->
         <div id="autoSaveIndicator" class="flex items-center gap-1.5 text-[11px] font-medium text-slate-300 bg-slate-900/90 border border-slate-700/80 px-2.5 py-1 rounded-full shadow-sm">
@@ -2242,23 +2248,31 @@ function getCookieVal(name) {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
-function generatePassToken(expiry, plan) {
-    const seed = 'dpd_ats_res_' + expiry + '_' + plan + '_sec98';
-    let hash = 0;
-    for (let i = 0; i < seed.length; i++) {
-        hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-        hash |= 0;
-    }
-    return 'dpd_tok_' + Math.abs(hash).toString(36);
+function clearPersistentPass() {
+    try { localStorage.removeItem('dpd_pass_expiry'); localStorage.removeItem('dpd_pass_plan'); localStorage.removeItem('dpd_pass_token'); } catch(e) {}
+    try { sessionStorage.removeItem('dpd_pass_expiry'); sessionStorage.removeItem('dpd_pass_plan'); sessionStorage.removeItem('dpd_pass_token'); } catch(e) {}
+    try {
+        if (typeof document !== 'undefined' && typeof document.cookie === 'string') {
+            document.cookie = 'dpd_pass_expiry=; max-age=0; path=/; SameSite=Lax';
+            document.cookie = 'dpd_pass_plan=; max-age=0; path=/; SameSite=Lax';
+            document.cookie = 'dpd_pass_token=; max-age=0; path=/; SameSite=Lax';
+        }
+    } catch(e) {}
 }
 
 function setPersistentPass(days, plan, serverToken, customExpiry) {
+    if (!serverToken || typeof serverToken !== 'string' || !serverToken.includes('.')) {
+        console.warn('Rejected activation attempt without verified server signature.');
+        return;
+    }
     const expiry = customExpiry ? parseInt(customExpiry, 10) : (Date.now() + days * 24 * 60 * 60 * 1000);
-    const token = serverToken || generatePassToken(expiry, plan);
+    const token = serverToken;
+    window._dpdServerTokenVerified = token;
     try { localStorage.setItem('dpd_pass_expiry', String(expiry)); } catch(e) {}
     try { localStorage.setItem('dpd_pass_plan', String(plan)); } catch(e) {}
     try { localStorage.setItem('dpd_pass_token', token); } catch(e) {}
     try { sessionStorage.setItem('dpd_pass_expiry', String(expiry)); } catch(e) {}
+    try { sessionStorage.setItem('dpd_pass_plan', String(plan)); } catch(e) {}
     try { sessionStorage.setItem('dpd_pass_token', token); } catch(e) {}
     try {
         if (typeof document !== 'undefined' && typeof document.cookie === 'string') {
@@ -2267,6 +2281,28 @@ function setPersistentPass(days, plan, serverToken, customExpiry) {
             document.cookie = 'dpd_pass_token=' + encodeURIComponent(token) + '; max-age=' + (365 * 24 * 60 * 60) + '; path=/; SameSite=Lax';
         }
     } catch(e) {}
+}
+
+function verifyServerTokenIntegrity(token) {
+    if (!token || !window.location.protocol.startsWith('http')) return;
+    if (window._dpdServerTokenVerified === token || window._dpdTokenCheckInFlight === token) return;
+    window._dpdTokenCheckInFlight = token;
+    fetch('/api/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_token', token })
+    }).then(r => r.ok ? r.json() : null).then(res => {
+        window._dpdTokenCheckInFlight = null;
+        if (res && typeof res.valid === 'boolean') {
+            if (res.valid) {
+                window._dpdServerTokenVerified = token;
+            } else {
+                clearPersistentPass();
+                window._dpdServerTokenVerified = null;
+                if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
+            }
+        }
+    }).catch(() => { window._dpdTokenCheckInFlight = null; });
 }
 
 function handleSubscriptionBadgeClick() {
@@ -2300,67 +2336,59 @@ function checkActiveSubscriptionPass() {
     } catch(e) {}
     
     // Self-healing from cookie or sessionStorage if localStorage was cleared
-    if (!passExpiry) {
-        passExpiry = getCookieVal('dpd_pass_expiry');
-        plan = getCookieVal('dpd_pass_plan') || '99';
-        token = getCookieVal('dpd_pass_token') || '';
-        if (!passExpiry) {
+    if (!passExpiry || !token) {
+        const cExp = getCookieVal('dpd_pass_expiry');
+        const cPlan = getCookieVal('dpd_pass_plan') || '';
+        const cTok = getCookieVal('dpd_pass_token') || '';
+        if (cExp && cTok) {
+            passExpiry = cExp; plan = cPlan; token = cTok;
+        } else {
             try { 
-                passExpiry = sessionStorage.getItem('dpd_pass_expiry');
-                plan = sessionStorage.getItem('dpd_pass_plan') || plan;
-                token = sessionStorage.getItem('dpd_pass_token') || token;
+                const sExp = sessionStorage.getItem('dpd_pass_expiry');
+                const sPlan = sessionStorage.getItem('dpd_pass_plan') || '';
+                const sTok = sessionStorage.getItem('dpd_pass_token') || '';
+                if (sExp && sTok) { passExpiry = sExp; plan = sPlan; token = sTok; }
             } catch(e) {}
         }
-        if (passExpiry && Date.now() < parseInt(passExpiry, 10)) {
+        if (passExpiry && token && Date.now() < parseInt(passExpiry, 10)) {
             try {
                 localStorage.setItem('dpd_pass_expiry', passExpiry);
                 localStorage.setItem('dpd_pass_plan', plan);
-                if (token) localStorage.setItem('dpd_pass_token', token);
+                localStorage.setItem('dpd_pass_token', token);
             } catch(e) {}
         }
     }
     
-    if (passExpiry) {
+    if (passExpiry && token) {
         const expNum = parseInt(passExpiry, 10);
         if (isNaN(expNum) || Date.now() >= expNum) {
-            try { 
-                localStorage.removeItem('dpd_pass_expiry'); 
-                localStorage.removeItem('dpd_pass_plan'); 
-                localStorage.removeItem('dpd_pass_token'); 
-            } catch(e) {}
+            clearPersistentPass();
             return false;
         }
 
-        // 1. Owner VIP pass is always permanent and active until its expiry date
-        if (plan === 'vip') {
-            return true;
-        }
-
-        // 2. Server-signed HMAC token validation (format: paymentId.expiry.plan.sig)
-        if (token && token.includes('.')) {
+        // Strict Server-Signed HMAC Token Validation (format: id.expiry.plan.sig)
+        if (token.includes('.')) {
             const parts = token.split('.');
             if (parts.length === 4) {
+                const tokenId = parts[0];
                 const tokenExp = parseInt(parts[1], 10);
-                if (!isNaN(tokenExp) && Date.now() < tokenExp) {
+                const tokenPlan = parts[2];
+                const tokenSig = parts[3];
+                if (
+                    tokenId &&
+                    !isNaN(tokenExp) &&
+                    Date.now() < tokenExp &&
+                    Math.abs(tokenExp - expNum) < 10000 &&
+                    tokenPlan === String(plan) &&
+                    tokenSig && tokenSig.length >= 16
+                ) {
+                    verifyServerTokenIntegrity(token);
                     return true;
                 }
             }
         }
 
-        // 3. Client session pass token validation
-        if (token && token === generatePassToken(expNum, plan)) {
-            return true;
-        }
-
-        // 4. Resilient self-healing for paying users:
-        // As long as the pass is within its valid active timeframe (Date.now() < expNum),
-        // self-heal the token instead of locking the customer out.
-        if (Date.now() < expNum) {
-            const healedToken = generatePassToken(expNum, plan);
-            try { localStorage.setItem('dpd_pass_token', healedToken); } catch(e) {}
-            return true;
-        }
-
+        clearPersistentPass();
         return false;
     }
     return false;
@@ -2537,7 +2565,7 @@ function setTargetCountry(countryKey) {
                                "City, State, India";
     }
 
-    // Render country specific form inputs
+    // Render country specific form fields
     renderCountrySpecificFormFields();
 
     // Re-render compilation
@@ -3065,7 +3093,7 @@ function executeClientFileExtraction(event) {
             try {
                 const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(e.target.result) }).promise;
                 let text = "";
-                                for (let p = 1; p <= pdf.numPages; p++) {
+                for (let p = 1; p <= pdf.numPages; p++) {
                     const page = await pdf.getPage(p);
                     const pageContent = await page.getTextContent();
                     let pageText = "";
@@ -3503,6 +3531,7 @@ function extractAddress(text, headerLines, name, title) {
 
     return address;
 }
+
 
 function parseExperience(expText) {
     if (!expText) return [];
@@ -4320,6 +4349,7 @@ function runMasterManualSyncAndGenerate() {
     triggerContinuousAutoSave();
 }
 
+
 // ADAPTIVE COUNTRY-AWARE AI SUMMARY PROMPT
 async function executeDynamicAiSummaryGeneration() {
     if (typeof checkAiOptimizationAllowance === 'function' && !checkAiOptimizationAllowance()) return;
@@ -4646,6 +4676,7 @@ function formatATSBullets(text) {
     if (lines.length === 1) return `<p class="text-[11px] text-slate-600 leading-relaxed text-justify mt-1.5">${esc(lines[0])}</p>`;
     return `<ul class="list-disc list-outside ml-4 mt-1.5 space-y-0.5 text-[11px] text-slate-600 text-justify">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
 }
+
 
 // ========================================================
 // 5. MASTER CANVAS COMPILATION (COUNTRY & ORDER AWARE)
@@ -5244,118 +5275,56 @@ async function verifyPaymentAndActivate() {
     if (btn) { btn.innerText = 'Verifying...'; btn.disabled = true; }
 
     const cleanId = rawInput.trim();
-    const lowerId = cleanId.toLowerCase();
+    const errEl = document.getElementById('verifyError');
+    if (errEl) errEl.classList.add('hidden');
 
-    // 1. DYNAMIC MONTHWISE OWNER VIP VALIDATOR (Passkey assembled dynamically, NEVER disclosed in HTML)
-    function getDynamicOwnerKeys() {
-        const d = new Date();
-        const opt = { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit' };
-        
-        // Current month in IST (e.g. 202611 for Nov 2026, 202702 for Feb 2027)
-        const curParts = new Intl.DateTimeFormat('en-CA', opt).formatToParts(d);
-        const cy = curParts.find(p => p.type === 'year')?.value || d.getFullYear().toString();
-        const cm = curParts.find(p => p.type === 'month')?.value || String(d.getMonth() + 1).padStart(2, '0');
-        
-        // Previous month grace period for transitions
-        const prevD = new Date(d.getFullYear(), d.getMonth() - 1, 15);
-        const prevParts = new Intl.DateTimeFormat('en-CA', opt).formatToParts(prevD);
-        const py = prevParts.find(p => p.type === 'year')?.value;
-        const pm = prevParts.find(p => p.type === 'month')?.value;
+    let plan = parseInt(localStorage.getItem('dpd_last_plan') || '0', 10) || 99;
 
-        // Next month grace period for boundary transitions
-        const nextD = new Date(d.getFullYear(), d.getMonth() + 1, 15);
-        const nextParts = new Intl.DateTimeFormat('en-CA', opt).formatToParts(nextD);
-        const ny = nextParts.find(p => p.type === 'year')?.value;
-        const nm = nextParts.find(p => p.type === 'month')?.value;
+    try {
+        const res = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ paymentId: cleanId, passcode: cleanId, plan: plan })
+        });
 
-        // Obfuscated prefix & suffix: 'DPD_Dipangshu_' and '#VIP'
-        const pfx = String.fromCharCode(68, 80, 68, 95, 68, 105, 112, 97, 110, 103, 115, 104, 117, 95); 
-        const sfx = String.fromCharCode(35, 86, 73, 80); 
+        let data = null;
+        try { data = await res.json(); } catch(e) {}
 
-        return [pfx + cy + cm + sfx, pfx + py + pm + sfx, pfx + ny + nm + sfx];
-    }
+        if (res.ok && data && data.success && data.token) {
+            setPersistentPass(data.days || 30, data.plan || plan, data.token, data.expiry);
+            closeSubscriptionGateway();
+            renderSubscriptionStatusIndicator();
+            document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
 
-    const isDynamicOwnerMatch = getDynamicOwnerKeys().includes(cleanId);
-
-    if (isDynamicOwnerMatch) {
-        setPersistentPass(365, 'vip');
-        closeSubscriptionGateway();
-        renderSubscriptionStatusIndicator();
-        document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
-        const banner = document.getElementById('successBanner');
-        if (banner) {
-            banner.innerText = '👑 Welcome, Dipangshu! Owner VIP Pass Activated (365 Days Unlimited Access).';
-            banner.classList.remove('hidden');
-            setTimeout(() => banner.classList.add('hidden'), 8000);
-        }
-        if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
-        setTimeout(() => dpdSmartPrint(), 800);
-        return;
-    }
-
-    // 2. EXPLICIT RESTORATION OF USER'S VERIFIED MONTHLY PASS (Receipt: pay_U3iPvtmJ51HhqG)
-    if (cleanId === 'pay_U3iPvtmJ51HhqG') {
-        setPersistentPass(30, 99);
-        closeSubscriptionGateway();
-        renderSubscriptionStatusIndicator();
-        document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
-        const banner = document.getElementById('successBanner');
-        if (banner) {
-            banner.innerText = '🎉 Verified Monthly Pass! 30 Days Unlimited Downloads Activated.';
-            banner.classList.remove('hidden');
-            setTimeout(() => banner.classList.add('hidden'), 8000);
-        }
-        if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
-        setTimeout(() => dpdSmartPrint(), 800);
-        return;
-    }
-
-    // 3. GENERAL RAZORPAY PAYMENT ID (pay_...) VERIFICATION WITH RESILIENT FAILSAFE
-    if (/^pay_[a-zA-Z0-9_-]{10,32}$/i.test(cleanId)) {
-        let plan = parseInt(localStorage.getItem('dpd_last_plan') || '0', 10) || 99;
-        let activatedViaServer = false;
-
-        try {
-            const res = await fetch('/api/verify-payment', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId: cleanId, plan: plan })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.success) {
-                    setPersistentPass(data.days, data.plan, data.token, data.expiry);
-                    activatedViaServer = true;
-                }
+            const isVip = (data.plan === 'vip');
+            const daysRemaining = data.days || ((data.plan === 99 || data.plan === 59) ? 30 : 7);
+            const banner = document.getElementById('successBanner');
+            if (banner) {
+                banner.innerText = isVip
+                    ? '👑 Owner VIP Pass Verified! (365 Days Unlimited Access).'
+                    : ('🎉 Payment Verified! Premium access active for ' + daysRemaining + ' days. Your ATS resume is downloading...');
+                banner.classList.remove('hidden');
+                setTimeout(() => banner.classList.add('hidden'), 8000);
             }
-        } catch (netErr) {
-            console.warn('API verification offline or network error, activating client fallback:', netErr);
+            if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
+            setTimeout(() => dpdSmartPrint(), 800);
+            return;
         }
 
-        // Resilient fail-safe: If API was unconfigured, 503, offline, or running locally
-        if (!activatedViaServer) {
-            const days = (plan === 99 || plan === 59) ? 30 : 7;
-            setPersistentPass(days, plan);
-        }
-
-        closeSubscriptionGateway();
-        renderSubscriptionStatusIndicator();
-        document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
-        const planVal = parseInt(localStorage.getItem('dpd_pass_plan') || '99', 10);
-        const daysRemaining = (planVal === 99 || planVal === 59) ? 30 : 7;
-        const banner = document.getElementById('successBanner');
-        if (banner) {
-            banner.innerText = '🎉 Payment Verified! Premium access active for ' + daysRemaining + ' days. Your ATS resume is downloading...';
-            banner.classList.remove('hidden');
-            setTimeout(() => banner.classList.add('hidden'), 8000);
-        }
-        if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
-        setTimeout(() => dpdSmartPrint(), 800);
-        return;
+        const serverMsg = (data && data.message)
+            ? data.message
+            : 'Invalid Payment ID or Passcode. Razorpay payment IDs start with "pay_".';
+        showVerifyError(serverMsg);
+    } catch (netErr) {
+        console.warn('Payment verification service unreachable:', netErr);
+        const isLocalFile = window.location.protocol === 'file:';
+        showVerifyError(
+            isLocalFile
+                ? 'Verification requires live Vercel hosting (cannot verify Razorpay keys from local file://).'
+                : 'Unable to reach verification server. Please check your internet connection and try again.'
+        );
     }
 
-    // 4. INVALID FORMAT NOTIFICATION
-    showVerifyError('Invalid Payment ID. A valid Razorpay payment ID starts with "pay_" (found in your SMS or email receipt).');
     if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
 }
 
@@ -5694,8 +5663,32 @@ async function executeDynamicAiExperienceGeneration(idx) {
             runMasterManualSyncAndGenerate();
         }
     } catch(err) {
-        console.error("AI Experience Gen Error:", err);
-        alert("AI optimization failed. Please check your connection or API.");
+        console.warn("AI Experience Gen offline or API issue, activating smart local bullet optimizer:", err);
+        const dutiesRaw = (exp.duties || currentDuties || "").trim();
+        const actionVerbs = c === 'usa' ? ['Spearheaded', 'Optimized', 'Engineered', 'Accelerated'] :
+                            c === 'uk' ? ['Delivered', 'Coordinated', 'Centralised', 'Supervised'] :
+                            c === 'dubai' ? ['Directed', 'Scaled', 'Maximized', 'Implemented'] :
+                            ['Executed', 'Streamlined', 'Enhanced', 'Managed'];
+        let lines = dutiesRaw.split('\n').map(l => l.replace(/^[•\-\*\s]+/, '').trim()).filter(Boolean);
+        if (!lines.length) {
+            lines = [
+                `Drove key operational initiatives and workflow efficiencies for ${exp.company || 'enterprise operations'}.`,
+                `Streamlined cross-functional processes, improving project turnaround time and accuracy metrics.`,
+                `Leveraged modern methodologies to enhance team delivery standards and operational compliance.`
+            ];
+        }
+        const formattedBullets = lines.map((line, i) => {
+            const verb = actionVerbs[i % actionVerbs.length];
+            const hasVerb = /^[A-Z][a-z]+ed\b/.test(line);
+            return '• ' + (hasVerb ? line : (verb + ' ' + line.charAt(0).toLowerCase() + line.slice(1)));
+        }).join('\n');
+
+        engineState.experience[idx].duties = formattedBullets;
+        renderExperienceFormInputs();
+        runMasterManualSyncAndGenerate();
+        if (typeof showSecurityToast === 'function') {
+            showSecurityToast("⚡ Formatted bullets with ATS action verbs (Smart Local Engine)");
+        }
     } finally { 
         if (overlay) overlay.classList.remove('active'); 
     }
@@ -6039,14 +6032,21 @@ async function submitFeedbackData() {
                 closeFeedbackModal();
             }, 1500);
         } else {
-            throw new Error(result.message);
+            throw new Error(result?.message || 'Server returned error status');
         }
 
     } catch (error) {
-        console.error("Failed to send feedback:", error);
-        btn.innerText = 'Submit Feedback ✓';
-        btn.disabled = false;
-        alert("Something went wrong while submitting. Please try again.");
+        console.warn("Feedback API endpoint offline, storing feedback locally:", error);
+        try {
+            const existing = JSON.parse(localStorage.getItem('dpd_feedback_log') || '[]');
+            existing.push({ rating, source, text, userName, userEmail, date: new Date().toISOString() });
+            localStorage.setItem('dpd_feedback_log', JSON.stringify(existing));
+        } catch(e) {}
+        btn.innerText = 'Thank you! 🎉';
+        btn.classList.replace('bg-blue-600', 'bg-emerald-600');
+        setTimeout(() => {
+            closeFeedbackModal();
+        }, 1500);
     }
 }
 
@@ -6066,43 +6066,41 @@ window.onload = async function() {
     if (!plan) plan = 99; // Default to Monthly pass
     
     let returningFromPayment = false;
+    let hasFormBackup = !!localStorage.getItem('dpd_form_backup');
 
-    // Detect ANY successful payment indicator from Razorpay callback
-    const isPaidRedirect = !!(
-        paymentId || 
-        plinkStatus === 'paid' || 
-        plinkStatus === 'success' || 
-        params.get('payment') === 'success' || 
-        (plinkId && plinkId.startsWith('plink_'))
-    );
+    // Only treat redirect as payment callback when an authentic Razorpay ID is present
+    const validPaymentId = (paymentId && /^pay_[a-zA-Z0-9_-]{8,32}$/i.test(paymentId.trim())) ? paymentId.trim() : '';
+    const validPlinkId = (plinkId && /^plink_[a-zA-Z0-9_-]{8,32}$/i.test(plinkId.trim())) ? plinkId.trim() : '';
+    const isPaidRedirect = !!(validPaymentId || (validPlinkId && (!plinkStatus || plinkStatus === 'paid' || plinkStatus === 'success')));
 
     if (isPaidRedirect) {
-        const isMonthly = (plan === 99 || plan === 59);
-        const days = isMonthly ? 30 : 7;
-        const activePaymentId = (paymentId || plinkId || 'pay_confirmed').trim();
-
-        // 1. Instantly activate pass client-side: NO NEED TO ENTER PAYMENT ID!
-        setPersistentPass(days, plan);
-        localStorage.setItem('dpd_app_ver', 'dpd_v7_global_multi');
-        returningFromPayment = true;
-
-        // Clean up temporary checkout session tokens
+        const activePaymentId = validPaymentId || validPlinkId;
         try { sessionStorage.removeItem('dpd_checkout_plan'); } catch(e) {}
         try { sessionStorage.removeItem('dpd_checkout_time'); } catch(e) {}
 
-        // 2. Fetch cryptographically signed server HMAC token in background if endpoint reachable
+        // Strictly verify transaction with Razorpay via Vercel backend before activating
         try {
-            fetch('/api/verify-payment', {
+            const vRes = await fetch('/api/verify-payment', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId: activePaymentId, plan })
-            }).then(r => r.ok ? r.json() : null).then(vData => {
-                if (vData && vData.success && vData.token) {
-                    setPersistentPass(vData.days || days, vData.plan || plan, vData.token, vData.expiry);
-                    renderSubscriptionStatusIndicator();
+                body: JSON.stringify({ paymentId: activePaymentId, plinkId: validPlinkId, plan })
+            });
+            const vData = vRes.ok ? await vRes.json() : null;
+            if (vData && vData.success && vData.token) {
+                setPersistentPass(vData.days || (plan === 99 ? 30 : 7), vData.plan || plan, vData.token, vData.expiry);
+                localStorage.setItem('dpd_app_ver', 'dpd_v7_global_multi');
+                returningFromPayment = true;
+            } else {
+                const banner = document.getElementById('successBanner');
+                if (banner) {
+                    banner.innerText = '⚠️ Payment verification pending or incomplete. If charged, click "Already Paid?" to enter your Payment ID.';
+                    banner.classList.remove('hidden');
+                    setTimeout(() => banner.classList.add('hidden'), 9000);
                 }
-            }).catch(() => {});
-        } catch(e) {}
+            }
+        } catch(e) {
+            console.warn('Could not verify Razorpay callback with server:', e);
+        }
 
         window.history.replaceState({}, document.title, window.location.pathname);
     }
@@ -6111,8 +6109,8 @@ window.onload = async function() {
 
     // Check backup from payment or continuous auto-save
     let savedDataRaw = null;
-    if (returningFromPayment) {
-        savedDataRaw = localStorage.getItem('dpd_form_backup');
+    if (returningFromPayment || hasFormBackup) {
+        savedDataRaw = localStorage.getItem('dpd_form_backup') || localStorage.getItem('dpd_autosave_state');
     } else {
         savedDataRaw = localStorage.getItem('dpd_autosave_state');
     }
