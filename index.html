@@ -620,7 +620,7 @@
                     <span class="px-2.5 py-1 rounded-lg bg-[#070D09] border border-[#183124] text-[11px] font-semibold text-[#DFB76C]">✉️ AI Cover Letter</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-xs font-bold text-[#DFB76C] group-hover:text-white transition-colors">
-                    <span>Explore 8 Layouts</span>
+                    <span>Explore 11 Layouts</span>
                     <span class="group-hover:translate-x-1 transition-transform">➔</span>
                 </div>
             </div>
@@ -1022,7 +1022,7 @@
                 <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-700/60 pb-2">
                     <div>
                         <span class="block text-xs font-bold text-slate-200 uppercase tracking-wider">Select Recruiter-Tested Layout Architecture:</span>
-                        <span class="text-[10px] text-slate-400">8 distinct single-column layouts engineered for global ATS systems</span>
+                        <span class="text-[10px] text-slate-400">11 distinct recruiter-tested layouts engineered for 100% global ATS compliance</span>
                     </div>
                     <!-- CUSTOMIZE RESUME DESIGN BUTTON -->
                     <button type="button" onclick="openDesignCustomizerModal()" class="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs shadow-md flex items-center gap-1.5 transition-all transform hover:scale-[1.02] active:scale-95 cursor-pointer">
@@ -1030,7 +1030,7 @@
                         <span class="text-[10px] bg-white/20 px-1.5 py-0.2 rounded font-extrabold">PRO</span>
                     </button>
                 </div>
-                <!-- 8 Distinct Layout Archetype Buttons -->
+                <!-- 11 Distinct Layout Archetype Buttons -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold">
                     <button onclick="applyVisualTemplateFormat(1)" id="tplBtn-1" class="py-2 px-2 rounded-lg bg-red-700 text-white border border-red-500 shadow-sm transition-all text-left flex items-center gap-1.5">
                         <span class="text-sm">🏛️</span>
@@ -1086,6 +1086,27 @@
                         <div>
                             <div class="text-[11px] font-bold leading-tight">8. Royal Executive</div>
                             <div class="text-[9px] opacity-80 leading-tight">Header Banner Box</div>
+                        </div>
+                    </button>
+                    <button onclick="applyVisualTemplateFormat(9)" id="tplBtn-9" class="py-2 px-2 rounded-lg bg-slate-700 text-slate-300 border border-transparent hover:bg-slate-600 transition-all text-left flex items-center gap-1.5">
+                        <span class="text-sm">⚖️</span>
+                        <div>
+                            <div class="text-[11px] font-bold leading-tight">9. Classic Slate Bar</div>
+                            <div class="text-[9px] opacity-80 leading-tight">Executive Shaded Bars</div>
+                        </div>
+                    </button>
+                    <button onclick="applyVisualTemplateFormat(10)" id="tplBtn-10" class="py-2 px-2 rounded-lg bg-slate-700 text-slate-300 border border-transparent hover:bg-slate-600 transition-all text-left flex items-center gap-1.5">
+                        <span class="text-sm">📐</span>
+                        <div>
+                            <div class="text-[11px] font-bold leading-tight">10. Chrono Matrix</div>
+                            <div class="text-[9px] opacity-80 leading-tight">Harvard Left-Date</div>
+                        </div>
+                    </button>
+                    <button onclick="applyVisualTemplateFormat(11)" id="tplBtn-11" class="py-2 px-2 rounded-lg bg-slate-700 text-slate-300 border border-transparent hover:bg-slate-600 transition-all text-left flex items-center gap-1.5">
+                        <span class="text-sm">💎</span>
+                        <div>
+                            <div class="text-[11px] font-bold leading-tight">11. Azure Crisp</div>
+                            <div class="text-[9px] opacity-80 leading-tight">CTO 3-Col Expertise</div>
                         </div>
                     </button>
                 </div>
@@ -1507,6 +1528,7 @@
                         <select id="customizerHeaderSelect" onchange="updateCustomizerSetting('headerStyle', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 outline-none">
                             <option value="left">Left-Aligned (Standard ATS)</option>
                             <option value="centered">Centered (Executive Minimal)</option>
+                            <option value="executive-split">Centered Title + Left/Right Contact</option>
                             <option value="banner">Tinted Header Banner (High Contrast)</option>
                             <option value="split">Split Grid (Compact Modern)</option>
                         </select>
@@ -1515,6 +1537,9 @@
                         <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider">Heading Divider Style</label>
                         <select id="customizerHeadingSelect" onchange="updateCustomizerSetting('headingStyle', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 outline-none">
                             <option value="bottom-border">Solid Colored Underline</option>
+                            <option value="shaded-bar">Centered Shaded Slate Bar</option>
+                            <option value="clean-rule">Crisp Hairline Rule (Harvard/Tech)</option>
+                            <option value="modern-underline">Clean Title + Thin Full Line</option>
                             <option value="left-bar">Left Vertical Accent Bar</option>
                             <option value="pill">Filled Accent Capsule / Pill</option>
                             <option value="centered-divider">Centered Dual Dividers</option>
@@ -1532,6 +1557,8 @@
                     <select id="customizerSkillsSelect" onchange="updateCustomizerSetting('skillsStyle', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
                         <option value="pills">Rounded Skill Pills</option>
                         <option value="inline">Inline Bullet List</option>
+                        <option value="grid-2col">2-Column Clean Matrix</option>
+                        <option value="grid-3col">3-Column Areas of Expertise</option>
                     </select>
                 </div>
 
@@ -4789,24 +4816,38 @@ function executeMasterCompilationRenderPipeline() {
     // Building individual blocks
     const summaryHTML = engineState.summary.trim() ? `<p class="text-[11px] text-slate-700 leading-relaxed text-justify font-normal mt-1.5">${esc(engineState.summary)}</p>` : "";
 
+    const isLeftDates = cs.entryLayout === 'left-dates';
+
     let expItemsHTML = "";
     engineState.experience.forEach(e => {
         if (!e || (!e.company && !e.role && !e.duties)) return;
         if (e.company === 'Organization' && e.role === 'Specialist' && !e.duties && !e.dates) return;
-        expItemsHTML += `<div class="space-y-0.5 mt-3"><div class="flex justify-between text-[11px] font-bold text-slate-900"><span>${esc(e.role||'Role')} — <span class="font-extrabold text-slate-700">${esc(e.company||'Organization')}</span></span><span class="text-slate-500 font-normal">${esc(e.dates||'')}</span></div>${formatATSBullets(e.duties)}</div>`;
+        if (isLeftDates) {
+            expItemsHTML += `<div class="grid grid-cols-[105px_1fr] gap-x-4 items-baseline mt-3"><div class="text-[10px] text-slate-600 font-medium leading-snug pt-0.5">${esc(e.dates||'')}</div><div class="space-y-0.5 min-w-0"><div class="text-[11.5px] font-bold text-slate-900">${esc(e.role||'Role')} — <span class="font-extrabold text-slate-700">${esc(e.company||'Organization')}</span></div>${formatATSBullets(e.duties)}</div></div>`;
+        } else {
+            expItemsHTML += `<div class="space-y-0.5 mt-3"><div class="flex justify-between gap-2 text-[11px] font-bold text-slate-900"><span>${esc(e.role||'Role')} — <span class="font-extrabold text-slate-700">${esc(e.company||'Organization')}</span></span><span class="text-slate-500 font-normal shrink-0">${esc(e.dates||'')}</span></div>${formatATSBullets(e.duties)}</div>`;
+        }
     });
 
     let projItemsHTML = "";
     engineState.projects.forEach(p => {
         if (!p || (!p.title && !p.description && !p.tools && !p.link)) return;
         if (p.title === 'Project' && !p.description && !p.tools && !p.link) return;
-        projItemsHTML += `<div class="space-y-0.5 mt-3"><div class="flex justify-between text-[11px] font-bold text-slate-900"><span>${esc(p.title||'Project Title')} ${p.tools ? `— <span class="font-semibold text-slate-600">[${esc(p.tools)}]</span>` : ''}</span>${p.link ? `<span class="text-blue-600 font-mono text-[10px]">${esc(p.link)}</span>` : ''}</div>${formatATSBullets(p.description)}</div>`;
+        if (isLeftDates) {
+            projItemsHTML += `<div class="grid grid-cols-[105px_1fr] gap-x-4 items-baseline mt-3"><div class="text-[10px] font-mono text-blue-700 break-all leading-snug pt-0.5">${p.link ? esc(p.link) : 'Project'}</div><div class="space-y-0.5 min-w-0"><div class="text-[11.5px] font-bold text-slate-900">${esc(p.title||'Project Title')} ${p.tools ? `— <span class="font-semibold text-slate-600">[${esc(p.tools)}]</span>` : ''}</div>${formatATSBullets(p.description)}</div></div>`;
+        } else {
+            projItemsHTML += `<div class="space-y-0.5 mt-3"><div class="flex justify-between gap-2 text-[11px] font-bold text-slate-900"><span>${esc(p.title||'Project Title')} ${p.tools ? `— <span class="font-semibold text-slate-600">[${esc(p.tools)}]</span>` : ''}</span>${p.link ? `<span class="text-blue-600 font-mono text-[10px] shrink-0">${esc(p.link)}</span>` : ''}</div>${formatATSBullets(p.description)}</div>`;
+        }
     });
 
-    // Skills Presentation (Pills vs Inline)
+    // Skills Presentation (Pills, Inline, 2-Col Matrix, or 3-Col Expertise Grid)
     let skillsItemsHTML = "";
     if (engineState.skills.length) {
-        if (cs.skillsStyle === 'inline') {
+        if (cs.skillsStyle === 'grid-3col') {
+            skillsItemsHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-[11px] text-slate-700 font-medium mt-2">${engineState.skills.map(s=>`<div class="flex items-start gap-1.5"><span style="color:${hex};font-weight:900;">•</span><span>${esc(s)}</span></div>`).join('')}</div>`;
+        } else if (cs.skillsStyle === 'grid-2col') {
+            skillsItemsHTML = `<div class="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px] text-slate-700 font-medium mt-1.5">${engineState.skills.map(s=>`<div class="flex items-start gap-1.5"><span style="color:${hex};font-weight:900;">•</span><span>${esc(s)}</span></div>`).join('')}</div>`;
+        } else if (cs.skillsStyle === 'inline') {
             skillsItemsHTML = `<p class="text-[11px] text-slate-700 leading-relaxed mt-1.5 font-medium">${engineState.skills.map(s=>`<b>&bull;</b> ${esc(s)}`).join(' &nbsp; ')}</p>`;
         } else {
             skillsItemsHTML = `<div class="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-700 font-medium mt-1.5">${engineState.skills.map(s=>`<span class="bg-slate-100 border border-slate-200 rounded px-2 py-0.5">• ${esc(s)}</span>`).join('')}</div>`;
@@ -4820,7 +4861,11 @@ function executeMasterCompilationRenderPipeline() {
     engineState.education.forEach(e => {
         if (!e || (!e.school && !e.degree && !e.year)) return;
         if (e.degree === 'Degree' && !e.school && !e.year) return;
-        eduItemsHTML += `<div class="flex justify-between text-[11px] text-slate-700 mt-1.5"><span><b class="text-slate-900">${esc(e.degree||'Degree Course')}</b>${e.school ? ` — ${esc(e.school)}` : ''}</span><span class="text-slate-500">${esc(e.year||'')}</span></div>`;
+        if (isLeftDates) {
+            eduItemsHTML += `<div class="grid grid-cols-[105px_1fr] gap-x-4 items-baseline text-[11px] text-slate-700 mt-2"><span class="text-[10px] text-slate-500 font-medium">${esc(e.year||'')}</span><span><b class="text-slate-900">${esc(e.degree||'Degree Course')}</b>${e.school ? ` — ${esc(e.school)}` : ''}</span></div>`;
+        } else {
+            eduItemsHTML += `<div class="flex justify-between gap-2 text-[11px] text-slate-700 mt-1.5"><span><b class="text-slate-900">${esc(e.degree||'Degree Course')}</b>${e.school ? ` — ${esc(e.school)}` : ''}</span><span class="text-slate-500 shrink-0">${esc(e.year||'')}</span></div>`;
+        }
     });
 
     // Section Footer Extras (India Declaration or UK References)
@@ -4843,7 +4888,13 @@ function executeMasterCompilationRenderPipeline() {
 
     // Helper generator for section headers depending on headingStyle
     const makeHeader = (text) => {
-        if (cs.headingStyle === 'left-bar') {
+        if (cs.headingStyle === 'shaded-bar') {
+            return `<h3 class="text-[11.5px] font-bold tracking-[0.16em] uppercase text-center py-1.5 px-3 mb-2.5 mt-4 rounded-sm" style="background-color:${hex}1A;color:${hex};border-top:1px solid ${hex}25;border-bottom:1px solid ${hex}25;">${text}</h3>`;
+        } else if (cs.headingStyle === 'clean-rule') {
+            return `<h3 class="text-[11px] font-bold tracking-[0.12em] uppercase border-b pb-0.5 mb-2.5 mt-4" style="color:${hex};border-color:${hex};">${text}</h3>`;
+        } else if (cs.headingStyle === 'modern-underline') {
+            return `<h3 class="text-[13px] font-bold tracking-tight border-b border-slate-300 pb-1 mb-2.5 mt-4" style="color:${hex};">${text}</h3>`;
+        } else if (cs.headingStyle === 'left-bar') {
             return `<h3 class="text-[11px] font-black tracking-wider uppercase border-l-4 pl-2 mb-2 mt-4 bg-slate-50 py-1" style="color:${hex};border-color:${hex};">${text}</h3>`;
         } else if (cs.headingStyle === 'pill') {
             return `<h3 class="text-[11px] font-black tracking-wider uppercase px-3 py-1 rounded mb-2 mt-4 text-white inline-block shadow-sm" style="background-color:${hex};">${text}</h3>`;
@@ -4906,6 +4957,29 @@ function executeMasterCompilationRenderPipeline() {
                         ${languagesHTML}
                     </div>
                     ${imgHTML}
+                </div>
+                ${orderedSectionsHTML}
+                ${countryFooterExtrasHTML}
+            </div>`;
+    } else if (cs.headerStyle === 'executive-split') {
+        canvas.innerHTML = `
+            <div class="space-y-1 text-slate-800">
+                <div class="pb-3 mb-2 border-b border-slate-300">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1 text-center">
+                            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" style="color:${hex};">${cName}</h1>
+                            <p class="text-xs font-bold text-slate-700 mt-0.5">${cTitle}</p>
+                            <p class="text-[10.5px] text-slate-500 mt-0.5">${cAddress}</p>
+                        </div>
+                        ${imgHTML}
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-200 flex justify-between items-center text-[10.5px] font-bold text-slate-800 flex-wrap gap-2">
+                        <span>${cMobile}</span>
+                        <span>${cEmail}</span>
+                    </div>
+                    ${socialHTML ? `<div class="mt-1 flex flex-wrap justify-center gap-x-3 text-[10px] text-slate-600">${socialHTML}</div>` : ''}
+                    ${countryHeaderExtrasHTML}
+                    ${languagesHTML}
                 </div>
                 ${orderedSectionsHTML}
                 ${countryFooterExtrasHTML}
@@ -5056,12 +5130,49 @@ const templatePresets = {
         headerStyle: "banner",
         headingStyle: "pill",
         fontSizeScale: "standard",
-        skillsStyle: "pills"
+        skillsStyle: "pills",
+        entryLayout: "standard"
+    },
+    9: {
+        name: "Classic Slate Bar",
+        cls: "bg-slate-600 text-white border border-slate-400",
+        bg: "#ffffff",
+        font: "Georgia, Cambria, serif",
+        accent: "#334155",
+        headerStyle: "executive-split",
+        headingStyle: "shaded-bar",
+        fontSizeScale: "standard",
+        skillsStyle: "inline",
+        entryLayout: "standard"
+    },
+    10: {
+        name: "Chrono Matrix Pro",
+        cls: "bg-neutral-800 text-white border border-neutral-500",
+        bg: "#ffffff",
+        font: "Georgia, Cambria, serif",
+        accent: "#0f172a",
+        headerStyle: "centered",
+        headingStyle: "clean-rule",
+        fontSizeScale: "compact",
+        skillsStyle: "grid-2col",
+        entryLayout: "left-dates"
+    },
+    11: {
+        name: "Azure Crisp Modern",
+        cls: "bg-sky-700 text-white border border-sky-400",
+        bg: "#ffffff",
+        font: "system-ui, -apple-system, sans-serif",
+        accent: "#2563eb",
+        headerStyle: "split",
+        headingStyle: "modern-underline",
+        fontSizeScale: "standard",
+        skillsStyle: "grid-3col",
+        entryLayout: "standard"
     }
 };
 
 function applyVisualTemplateFormat(id, preserveCustomStyle = false) {
-    for (let t = 1; t <= 8; t++) {
+    for (let t = 1; t <= 11; t++) {
         const btn = document.getElementById(`tplBtn-${t}`);
         if (btn) btn.className = "py-2 px-2 rounded-lg bg-slate-700 text-slate-300 border border-transparent hover:bg-slate-600 transition-all text-left flex items-center gap-1.5";
     }
@@ -5084,7 +5195,8 @@ function applyVisualTemplateFormat(id, preserveCustomStyle = false) {
             fontSizeScale: preset.fontSizeScale,
             headerStyle: preset.headerStyle,
             headingStyle: preset.headingStyle,
-            skillsStyle: preset.skillsStyle
+            skillsStyle: preset.skillsStyle,
+            entryLayout: preset.entryLayout || "standard"
         };
     }
 
@@ -5808,22 +5920,31 @@ function dpdSmartPrint() {
     const cfg = countryConfig[engineState.targetCountry] || countryConfig.india;
     
     if (engineState.pendingExportFormat === 'word') {
-        const hex = (engineState.customStyle && engineState.customStyle.accentColor) ? engineState.customStyle.accentColor : "#1e3a8a";
-        const font = (engineState.customStyle && engineState.customStyle.fontFamily) ? engineState.customStyle.fontFamily : "'Segoe UI', Arial, sans-serif";
-        
+        const wCs = engineState.customStyle || {};
+        const hex = wCs.accentColor || "#1e3a8a";
+        const font = wCs.fontFamily || "'Segoe UI', Arial, sans-serif";
+        const isShadedBar = wCs.headingStyle === 'shaded-bar';
+        const isModernUnderline = wCs.headingStyle === 'modern-underline';
+        const isCenteredHdr = (wCs.headerStyle === 'centered' || wCs.headerStyle === 'executive-split');
+        const h3Style = isShadedBar
+            ? `background-color:#e2e8f0; text-align:center; padding:4pt 6pt; border-bottom:none; letter-spacing:1.5pt;`
+            : isModernUnderline
+                ? `border-bottom:1px solid #cbd5e1; text-transform:none; font-size:12pt;`
+                : `border-bottom:1px solid ${hex};`;
+
         let wHTML = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'><title>Resume</title>
         <style>
-            @page { margin: 1in; size: ${cfg.usLetter ? '8.5in 11in' : '210mm 297mm'}; }
+            @page { margin: 0.75in; size: ${cfg.usLetter ? '8.5in 11in' : '210mm 297mm'}; }
             body { font-family: ${font}; font-size: 10.5pt; color: #000; }
-            h1 { font-size: 20pt; font-weight: bold; margin-bottom: 4pt; text-transform: uppercase; color: ${hex}; }
-            h2 { font-size: 11pt; font-weight: bold; margin-bottom: 6pt; text-transform: uppercase; color: #333; }
-            h3 { font-size: 11pt; font-weight: bold; border-bottom: 1px solid ${hex}; padding-bottom: 2pt; margin-top: 14pt; margin-bottom: 6pt; text-transform: uppercase; color: ${hex}; }
+            h1 { font-size: 20pt; font-weight: bold; margin-bottom: 4pt; ${isCenteredHdr ? 'text-align:center;' : ''} ${isModernUnderline ? '' : 'text-transform: uppercase;'} color: ${hex}; }
+            h2 { font-size: 11pt; font-weight: bold; margin-bottom: 6pt; ${isCenteredHdr ? 'text-align:center;' : ''} ${isModernUnderline ? '' : 'text-transform: uppercase;'} color: #333; }
+            h3 { font-size: 11pt; font-weight: bold; padding-bottom: 2pt; margin-top: 14pt; margin-bottom: 6pt; ${isModernUnderline ? '' : 'text-transform: uppercase;'} color: ${hex}; ${h3Style} }
             p { margin: 0 0 6pt 0; text-align: justify; line-height: 1.3; }
             ul { margin: 0 0 8pt 20pt; padding: 0; }
             li { margin-bottom: 3pt; text-align: justify; line-height: 1.3; }
-            .contact { font-size: 9pt; margin-bottom: 12pt; color: #444; }
+            .contact { font-size: 9pt; margin-bottom: 12pt; color: #444; ${isCenteredHdr ? 'text-align:center;' : ''} }
         </style>
         </head><body>
         `;
@@ -5858,19 +5979,28 @@ function dpdSmartPrint() {
         // Modular Sections for Word
         const wordSummary = engineState.summary ? `<h3>${cfg.summaryTitle}</h3><p>${esc(engineState.summary)}</p>` : "";
         
+        const isWordLeftDates = wCs.entryLayout === 'left-dates';
         let wordExp = "";
         if(engineState.experience.length && (engineState.experience[0].company || engineState.experience[0].role)) {
             wordExp += `<h3>${cfg.expTitle}</h3>`;
             engineState.experience.forEach(e => {
                 if(!e.company && !e.role) return;
-                wordExp += `<table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:4pt;"><tr>
-                    <td align="left" valign="top"><b>${esc(e.role)}</b> &mdash; <b>${esc(e.company)}</b></td>
-                    <td align="right" valign="top" style="color:#555;">${esc(e.dates)}</td>
-                </tr></table>`;
+                let dutiesHtml = "";
                 if (e.duties) {
                     let lines = e.duties.split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
-                    if(lines.length === 1) wordExp += `<p>${esc(lines[0])}</p>`;
-                    else wordExp += `<ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+                    if(lines.length === 1) dutiesHtml = `<p>${esc(lines[0])}</p>`;
+                    else dutiesHtml = `<ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+                }
+                if (isWordLeftDates) {
+                    wordExp += `<table width="100%" border="0" cellpadding="2" cellspacing="0" style="margin-bottom:6pt;"><tr>
+                        <td width="115" align="left" valign="top" style="font-size:9pt;color:#555;">${esc(e.dates)}</td>
+                        <td align="left" valign="top"><b>${esc(e.role)}</b> &mdash; <b>${esc(e.company)}</b>${dutiesHtml}</td>
+                    </tr></table>`;
+                } else {
+                    wordExp += `<table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-bottom:4pt;"><tr>
+                        <td align="left" valign="top"><b>${esc(e.role)}</b> &mdash; <b>${esc(e.company)}</b></td>
+                        <td align="right" valign="top" style="color:#555;">${esc(e.dates)}</td>
+                    </tr></table>${dutiesHtml}`;
                 }
             });
         }
@@ -5895,7 +6025,21 @@ function dpdSmartPrint() {
         let wordSkills = "";
         if(engineState.skills.length) {
             wordSkills += `<h3>${cfg.skillsTitle}</h3>`;
-            wordSkills += `<p><b>Core Skills:</b> ${engineState.skills.map(s => esc(s)).join(' &nbsp;|&nbsp; ')}</p>`;
+            if (wCs.skillsStyle === 'grid-3col' || wCs.skillsStyle === 'grid-2col') {
+                const cols = wCs.skillsStyle === 'grid-3col' ? 3 : 2;
+                wordSkills += `<table width="100%" border="0" cellpadding="2" cellspacing="0">`;
+                for (let i = 0; i < engineState.skills.length; i += cols) {
+                    wordSkills += `<tr>`;
+                    for (let cIdx = 0; cIdx < cols; cIdx++) {
+                        const sk = engineState.skills[i + cIdx];
+                        wordSkills += `<td width="${Math.floor(100/cols)}%" style="font-size:10pt;">${sk ? `&bull; ${esc(sk)}` : ''}</td>`;
+                    }
+                    wordSkills += `</tr>`;
+                }
+                wordSkills += `</table>`;
+            } else {
+                wordSkills += `<p><b>Core Skills:</b> ${engineState.skills.map(s => esc(s)).join(' &nbsp;|&nbsp; ')}</p>`;
+            }
         }
 
         let wordCerts = "";
