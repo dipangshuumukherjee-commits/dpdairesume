@@ -1345,24 +1345,39 @@
                 <p class="text-center text-[10px] text-slate-600 mt-2">By paying, you agree to our <button type="button" onclick="openPrivacyPolicyModal()" class="text-blue-500 hover:underline cursor-pointer">Privacy Policy</button></p>
             </div>
 
-            <div id="payScreen2" class="hidden">
-                <div class="text-center mb-4">
-                    <div class="w-12 h-12 bg-emerald-600/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-xl mb-3">🔑</div>
-                    <h3 class="text-lg font-black text-slate-100">Activate or Restore Premium Pass</h3>
-                    <p class="text-xs text-slate-400 mt-1 px-2">Enter your <strong class="text-slate-200">Razorpay Payment ID</strong> (<span class="text-amber-400 font-mono">pay_...</span>), or the <strong class="text-slate-200">Email / Phone Number</strong> used during payment.</p>
+            <div id="payScreen2" class="hidden max-h-[82vh] overflow-y-auto custom-scroll pr-1">
+                <div class="text-center mb-3">
+                    <div class="w-11 h-11 bg-emerald-600/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-lg mb-2">🔑</div>
+                    <h3 class="text-base font-black text-slate-100">Activate or Restore Premium Pass</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Remembers exact remaining days (<b>7d Weekly</b> / <b>30d Monthly</b>) from your Razorpay payment date.</p>
                 </div>
-                <button type="button" onclick="autoVerifyRecentCheckoutFromModal()" id="btnAutoDetectPay" class="w-full mb-3 py-2.5 px-3 rounded-lg bg-blue-900/40 hover:bg-blue-800/50 border border-blue-500/40 text-blue-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
-                    <span>🔄 Just Paid ₹39 or ₹99? Auto-Detect My Payment</span>
+                <button type="button" onclick="autoVerifyRecentCheckoutFromModal()" id="btnAutoDetectPay" class="w-full mb-3 py-2 px-3 rounded-lg bg-blue-900/40 hover:bg-blue-800/50 border border-blue-500/40 text-blue-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <span>🔄 Just Completed Payment? Auto-Detect Now</span>
                 </button>
-                <div class="bg-slate-900 rounded-xl p-2.5 mb-3 text-[11px] text-slate-400 border border-slate-700">
-                    💡 Your pass stays active for <b>7 Days (₹39)</b> or <b>30 Days (₹99)</b> from your exact payment date & automatically remembers remaining days.
+
+                <!-- Method 1: Payment ID / VIP Key -->
+                <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 mb-3 space-y-2">
+                    <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider">Option A: Razorpay Payment ID</label>
+                    <input id="paymentIdInput" type="text" placeholder="Paste pay_... ID (or Owner Key)" class="w-full bg-slate-950 border border-slate-600 focus:border-amber-400 rounded-lg px-3 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none">
+                    <button type="button" onclick="verifyPaymentAndActivate()" id="verifyBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-2.5 px-4 rounded-lg shadow cursor-pointer">Activate with Payment ID ✓</button>
                 </div>
-                <input id="paymentIdInput" type="text" placeholder="Enter pay_... ID, Email, 10-digit Phone, or Key..." class="w-full bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-4 py-3 text-sm text-slate-100 placeholder-slate-500 mb-3 outline-none">
+
+                <!-- Method 2: 2-Factor 1-Time Restore (Email + Phone) -->
+                <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 mb-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-[11px] font-bold text-slate-200 uppercase tracking-wider">Option B: Restore Once via Email + Phone</label>
+                        <span class="text-[9px] bg-amber-900/60 text-amber-300 border border-amber-600/50 px-1.5 py-0.5 rounded font-bold">1-Time Only</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-snug">Lost your <code class="text-amber-400">pay_...</code> ID? Enter <b>BOTH</b> the Email &amp; 10-digit Mobile used during Razorpay payment (allowed once per payment for security).</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="restoreEmailInput" type="email" placeholder="Checkout Email..." class="w-full bg-slate-950 border border-slate-600 focus:border-blue-400 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none">
+                        <input id="restorePhoneInput" type="tel" placeholder="10-digit Mobile..." class="w-full bg-slate-950 border border-slate-600 focus:border-blue-400 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none">
+                    </div>
+                    <button type="button" onclick="verifyEmailPhoneRestore()" id="verifyEmailPhoneBtn" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs py-2 px-4 rounded-lg border border-slate-500/50 transition-colors cursor-pointer">Restore Once with Email + Phone ✓</button>
+                </div>
+
                 <div id="verifyError" class="hidden text-xs text-red-400 mb-3 bg-red-950/30 border border-red-800 rounded-lg px-3 py-2"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="showPayScreen1()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs py-3 px-4 rounded-lg transition-colors">← Go Back</button>
-                    <button type="button" onclick="verifyPaymentAndActivate()" id="verifyBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-3 px-4 rounded-lg shadow">Activate Access ✓</button>
-                </div>
+                <button type="button" onclick="showPayScreen1()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2.5 px-4 rounded-lg transition-colors">← Back to Plans</button>
             </div>
         </div>
     </div>
@@ -4763,7 +4778,8 @@ function executeMasterCompilationRenderPipeline() {
     }
     
     const cs = engineState.customStyle;
-    const hex = cs.accentColor || "#1e3a8a";
+    const rawHex = String(cs.accentColor || "#1e3a8a").trim();
+    const hex = /^#[0-9a-fA-F]{3,8}$/.test(rawHex) ? rawHex : "#1e3a8a";
     const cfg = countryConfig[engineState.targetCountry] || countryConfig.india;
 
     // Paper size handling for US Letter vs A4
@@ -4796,7 +4812,7 @@ function executeMasterCompilationRenderPipeline() {
 
     // Photo logic: strictly hide for USA & UK
     let imgHTML = "";
-    if (cfg.allowPhoto && engineState.globalCachedProfileImageStream) {
+    if (cfg.allowPhoto && engineState.globalCachedProfileImageStream && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+\/=]+$/i.test(engineState.globalCachedProfileImageStream)) {
         imgHTML = `<div class="w-20 h-24 border rounded flex-shrink-0 overflow-hidden shadow-sm self-start ml-4" style="border-color:${hex};"><img src="${engineState.globalCachedProfileImageStream}" class="w-full h-full object-cover object-center block"></div>`;
     }
 
@@ -5319,9 +5335,21 @@ function resetCustomizerToDefaults() {
 
 function processImageUpload(event) {
     const file = event.target.files[0]; if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes((file.type || '').toLowerCase())) {
+        alert('Please upload a valid PNG, JPG, or WebP image.');
+        event.target.value = '';
+        return;
+    }
+    if (file.size > 2.5 * 1024 * 1024) {
+        alert('Image size must be under 2.5 MB.');
+        event.target.value = '';
+        return;
+    }
     const reader = new FileReader();
     reader.onload = e => { 
-        engineState.globalCachedProfileImageStream = e.target.result; 
+        const dataUrl = String(e.target.result || '');
+        if (!/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(dataUrl)) return;
+        engineState.globalCachedProfileImageStream = dataUrl; 
         const notice = document.getElementById('photoHiddenComplianceNotice');
         if (notice && (engineState.targetCountry === 'usa' || engineState.targetCountry === 'uk')) {
             notice.classList.remove('hidden');
@@ -5340,9 +5368,40 @@ function removePhotoImage() {
     triggerContinuousAutoSave();
 }
 
-function displaySubscriptionGateway(format = 'pdf', customMsg = '') {
+async function displaySubscriptionGateway(format = 'pdf', customMsg = '') {
     engineState.pendingExportFormat = format;
-    if (checkActiveSubscriptionPass()) { 
+    if (checkActiveSubscriptionPass()) {
+        // Pre-export cryptographic HMAC signature check once per browser session on live hosts
+        let curToken = '';
+        try { curToken = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
+        if (window.location.protocol.startsWith('http') && curToken && window._dpdServerTokenVerified !== curToken) {
+            try {
+                const vRes = await fetch('/api/verify-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'verify_token', token: curToken })
+                });
+                const vData = vRes.ok ? await vRes.json() : null;
+                if (vData && typeof vData.valid === 'boolean') {
+                    if (vData.valid) {
+                        window._dpdServerTokenVerified = curToken;
+                    } else {
+                        clearPersistentPass();
+                        window._dpdServerTokenVerified = null;
+                        if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
+                        // Proceed below to show payment modal
+                        const gateNotice = document.getElementById('gatewayDynamicNotice');
+                        if (gateNotice) {
+                            gateNotice.innerText = '⚠️ Session expired or invalid. Please pay ₹39/₹99 or restore your valid Payment ID.';
+                            gateNotice.classList.remove('hidden');
+                        }
+                        if (typeof selectSubscriptionPlan === 'function') selectSubscriptionPlan(39);
+                        document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
+                        return;
+                    }
+                }
+            } catch(e) {}
+        }
         if (format === 'pdf' || format === 'word' || format === 'docx') {
             dpdSmartPrint(); 
         }
@@ -5532,6 +5591,51 @@ async function verifyPaymentAndActivate() {
     }
 
     if (btn) { btn.innerText = 'Activate Access ✓'; btn.disabled = false; }
+}
+
+async function verifyEmailPhoneRestore() {
+    const email = (document.getElementById('restoreEmailInput')?.value || '').trim();
+    const phone = (document.getElementById('restorePhoneInput')?.value || '').trim();
+    if (!email || !phone) {
+        showVerifyError('Please enter BOTH your Razorpay checkout Email and 10-digit Phone number.');
+        return;
+    }
+    const btn = document.getElementById('verifyEmailPhoneBtn');
+    const orig = btn ? btn.innerText : 'Restore Once with Email + Phone ✓';
+    if (btn) { btn.innerText = 'Verifying 2FA Receipt...'; btn.disabled = true; }
+    const errEl = document.getElementById('verifyError');
+    if (errEl) errEl.classList.add('hidden');
+
+    try {
+        const res = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'restore_by_email_phone', email, phone })
+        });
+        let data = null;
+        try { data = await res.json(); } catch(e) {}
+
+        if (res.ok && data && data.success && data.token) {
+            try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
+            setPersistentPass(data.days || 30, data.plan || 99, data.token, data.expiry);
+            closeSubscriptionGateway();
+            renderSubscriptionStatusIndicator();
+            document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
+            const banner = document.getElementById('successBanner');
+            if (banner) {
+                banner.innerText = `🎉 Pass Restored! ${data.days} days remaining on your ${data.plan === 99 ? 'Monthly' : 'Weekly'} Pass.`;
+                banner.classList.remove('hidden');
+                setTimeout(() => banner.classList.add('hidden'), 9000);
+            }
+            if (btn) { btn.innerText = orig; btn.disabled = false; }
+            setTimeout(() => dpdSmartPrint(), 800);
+            return;
+        }
+        showVerifyError((data && data.message) || 'Could not restore pass with that Email & Phone combination.');
+    } catch (e) {
+        showVerifyError('Unable to connect to verification server. Please check your internet connection.');
+    }
+    if (btn) { btn.innerText = orig; btn.disabled = false; }
 }
 
 function showVerifyError(msg) { const el = document.getElementById('verifyError'); if(el) { el.innerText = msg; el.classList.remove('hidden'); } }
@@ -6326,7 +6430,7 @@ window.onload = async function() {
             const vRes = await fetch('/api/verify-payment', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId: activePaymentId, plinkId: validPlinkId, plan })
+                body: JSON.stringify({ paymentId: activePaymentId, plinkId: validPlinkId, plan, isRedirectCallback: true })
             });
             const vData = vRes.ok ? await vRes.json() : null;
             if (vData && vData.success && vData.token) {
@@ -6457,7 +6561,7 @@ window.onload = async function() {
         document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
         document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
         showPayScreen2();
-        showVerifyError('Just finished paying ₹39 or ₹99? Click "Auto-Detect My Payment" above, or enter your pay_... ID / Email / Phone used at Razorpay.');
+        showVerifyError('Just finished paying ₹39 or ₹99? Click "Auto-Detect Now" above, or enter your pay_... ID / matching Email + Phone below.');
     }
     renderSubscriptionStatusIndicator();
 
