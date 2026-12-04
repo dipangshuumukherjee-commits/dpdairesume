@@ -3,19 +3,25 @@ const crypto = require('crypto');
 /**
  * Vercel Serverless Payment & Pass Verification Endpoint
  * Reads credentials strictly from Vercel Environment Variables:
- *   - RAZORPAY_KEY_ID       (or RZP_KEY_ID)
- *   - RAZORPAY_KEY_SECRET   (or RZP_KEY_SECRET)
- *   - PASS_SIGNING_SECRET   (optional; defaults to HMAC derived from RAZORPAY_KEY_SECRET)
- *   - OWNER_VIP_KEY         (optional; private Owner VIP passcode stored only on Vercel)
+ *   - RAZORPAY_KEY_ID          (or RZP_KEY_ID)
+ *   - RAZORPAY_KEY_SECRET      (or RZP_KEY_SECRET)
+ *   - PASS_SIGNING_SECRET      (optional; defaults to HMAC derived from RAZORPAY_KEY_SECRET)
+ *   - OWNER_VIP_KEY            (optional; private Owner VIP passcode stored only on Vercel)
+ *   - OWNER_PROTECTED_EMAILS   (optional; comma-separated emails blocked from public restore)
  *
- * Supports:
- *   1. Token integrity verification ({ action: 'verify_token', token })
- *   2. Automatic post-redirect checkout matching ({ action: 'verify_recent_checkout', plan, startedAt, email, mobile })
- *   3. Manual verification by Payment ID (pay_...), Payment Link ID (plink_...),
- *      Customer Email, 10-digit Mobile Number, or OWNER_VIP_KEY.
- *   4. True date-based expiry remembered from Razorpay's payment created_at timestamp
- *      (7 days for ₹39 Weekly, 30 days for ₹99 Monthly).
+ * Security Safeguards:
+ *   1. Cryptographic HMAC-SHA256 tokens checked via timingSafeEqual (action: 'verify_token').
+ *   2. Owner public contact emails (e.g. Privacy Policy email) are permanently blocked
+ *      from customer Email+Phone restoration and anonymous auto-claim.
+ *   3. Email/Phone fallback requires BOTH matching Email AND matching 10-digit Phone
+ *      from the Razorpay receipt, and is strictly limited to ONE restore per payment
+ *      (persisted permanently in Razorpay payment notes via PATCH /v1/payments/:id).
+ *   4. Post-redirect auto-claim (verify_recent_checkout) can only claim a payment ONCE
+ *      (notes.dpd_auto_claimed = '1'), preventing anyone else from hijacking recent orders.
+ *   5. Direct pay_... Payment ID restores are capped at max 3 activations per payment.
  */
+
+const DEFAULT_PROTECTED_OWNER_EMAILS = ['dipangshu.20@gmail.com'];
 
 function getEnv(names) {
     for (const n of names) {
@@ -24,6 +30,18 @@ function getEnv(names) {
         }
     }
     return '';
+}
+
+function getProtectedOwnerEmails() {
+    const extra = getEnv(['OWNER_PROTECTED_EMAILS', 'ADMIN_PROTECTED_EMAILS']);
+    const list = [...DEFAULT_PROTECTED_OWNER_EMAILS];
+    if (extra) {
+        extra.split(',').forEach(e => {
+            const clean = e.trim().toLowerCase();
+            if (clean && !list.includes(clean)) list.push(clean);
+        });
+    }
+    return list;
 }
 
 function getSigningSecret(rzpSecret) {
@@ -72,6 +90,30 @@ function safeEqual(a, b) {
 function normalizePhone10(raw) {
     const digits = String(raw || '').replace(/\D/g, '');
     return digits.length >= 10 ? digits.slice(-10) : '';
+}
+
+function getNotesObj(paymentObj) {
+    return (paymentObj && paymentObj.notes && typeof paymentObj.notes === 'object' && !Array.isArray(paymentObj.notes))
+        ? paymentObj.notes
+        : {};
+}
+
+async function patchRazorpayPaymentNotes(paymentId, authHeader, mergedNotes) {
+    if (!paymentId || !String(paymentId).startsWith('pay_')) return false;
+    try {
+        const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+            method: 'PATCH',
+            headers: {
+                Authorization: authHeader,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ notes: mergedNotes })
+        });
+        return res.ok;
+    } catch (e) {
+        console.warn('Could not update Razorpay notes:', e);
+        return false;
+    }
 }
 
 function buildPassFromPayment(paymentObj, signingSecret) {
@@ -136,6 +178,7 @@ module.exports = async function handler(req, res) {
     const rzpKeyId = getEnv(['RAZORPAY_KEY_ID', 'RZP_KEY_ID', 'NEXT_PUBLIC_RAZORPAY_KEY_ID']);
     const rzpKeySecret = getEnv(['RAZORPAY_KEY_SECRET', 'RZP_KEY_SECRET']);
     const signingSecret = getSigningSecret(rzpKeySecret);
+    const protectedEmails = getProtectedOwnerEmails();
 
     // 1. Token Integrity Check (prevents DevTools localStorage forgery)
     if (body.action === 'verify_token') {
@@ -146,92 +189,14 @@ module.exports = async function handler(req, res) {
         return res.status(200).json(check);
     }
 
-    if (!rzpKeyId || !rzpKeySecret || !signingSecret) {
-        // Still allow OWNER_VIP_KEY even if only VIP is needed? Better require signingSecret.
-        if (!body.passcode || !getEnv(['OWNER_VIP_KEY', 'DPD_VIP_PASSCODE', 'VIP_PASSCODE'])) {
-            return res.status(500).json({
-                success: false,
-                message: 'Razorpay environment variables are not configured on Vercel.'
-            });
-        }
-    }
-
-    const authHeader = 'Basic ' + Buffer.from(`${rzpKeyId}:${rzpKeySecret}`).toString('base64');
-
-    // 2. Automatic Post-Redirect Checkout Match (handles Razorpay Payment Pages returning without ?razorpay_payment_id)
-    if (body.action === 'verify_recent_checkout') {
-        if (!rzpKeyId || !rzpKeySecret) {
-            return res.status(500).json({ success: false, message: 'Razorpay environment variables missing.' });
-        }
-        try {
-            const startedAtMs = Number(body.startedAt || 0) || (Date.now() - 15 * 60 * 1000);
-            const fromUnix = Math.max(0, Math.floor((startedAtMs - 120000) / 1000));
-            const targetEmail = String(body.email || '').trim().toLowerCase();
-            const targetPhone = normalizePhone10(body.mobile || '');
-            const requestedPlan = Number(body.plan || 0);
-            const minPaise = requestedPlan === 99 ? 9900 : 3900;
-
-            const rzpRes = await fetch(`https://api.razorpay.com/v1/payments?from=${fromUnix}&count=25`, {
-                method: 'GET',
-                headers: { Authorization: authHeader }
-            });
-            const listData = await rzpRes.json();
-            if (!rzpRes.ok || !Array.isArray(listData.items)) {
-                return res.status(400).json({ success: false, message: 'Could not query recent Razorpay payments.' });
-            }
-
-            const validPaid = listData.items.filter(p =>
-                (p.status === 'captured' || p.status === 'authorized') &&
-                Number(p.amount || 0) >= 3900
-            );
-
-            // Priority A: Exact match on candidate email or 10-digit phone
-            let match = null;
-            if (targetEmail || targetPhone) {
-                match = validPaid.find(p => {
-                    const pEmail = String(p.email || '').trim().toLowerCase();
-                    const pPhone = normalizePhone10(p.contact || '');
-                    return (targetEmail && pEmail && pEmail === targetEmail) ||
-                           (targetPhone && pPhone && pPhone === targetPhone);
-                });
-            }
-
-            // Priority B: Recent captured payment matching requested plan & checkout timestamp window
-            if (!match) {
-                const startWindowSec = Math.floor((startedAtMs - 60000) / 1000);
-                match = validPaid.find(p =>
-                    Number(p.created_at || 0) >= startWindowSec &&
-                    Number(p.amount || 0) >= minPaise
-                ) || validPaid.find(p => Number(p.created_at || 0) >= startWindowSec);
-            }
-
-            if (!match) {
-                return res.status(404).json({
-                    success: false,
-                    pending: true,
-                    message: 'Recent payment not yet detected. Enter your Payment ID (pay_...) or Email/Phone used on Razorpay.'
-                });
-            }
-
-            const result = buildPassFromPayment(match, signingSecret);
-            if (!result.ok) {
-                return res.status(result.status).json({ success: false, message: result.message });
-            }
-            return res.status(200).json(result.payload);
-        } catch (err) {
-            console.error('Recent checkout lookup error:', err);
-            return res.status(502).json({ success: false, message: 'Error contacting Razorpay.' });
-        }
-    }
-
     const rawInput = String(body.passcode || body.paymentId || body.plinkId || '').trim();
-    if (!rawInput) {
-        return res.status(400).json({ success: false, message: 'Payment ID, Email, Phone, or Passcode is required.' });
-    }
 
-    // 3. Owner VIP Passcode Verification (stored strictly in Vercel Environment Variables)
+    // 2. Owner VIP Passcode Verification (stored strictly in Vercel Environment Variables)
     const ownerVipEnv = getEnv(['OWNER_VIP_KEY', 'DPD_VIP_PASSCODE', 'VIP_PASSCODE']);
-    if (ownerVipEnv && safeEqual(rawInput, ownerVipEnv)) {
+    if (rawInput && ownerVipEnv && safeEqual(rawInput, ownerVipEnv)) {
+        if (!signingSecret) {
+            return res.status(500).json({ success: false, message: 'Signing secret missing in Vercel settings.' });
+        }
         const days = 365;
         const expiry = Date.now() + days * 24 * 60 * 60 * 1000;
         const token = signPassToken('vip_owner', expiry, 'vip', signingSecret);
@@ -246,20 +211,205 @@ module.exports = async function handler(req, res) {
         });
     }
 
-    if (!rzpKeyId || !rzpKeySecret) {
+    if (!rzpKeyId || !rzpKeySecret || !signingSecret) {
         return res.status(500).json({
             success: false,
             message: 'Razorpay environment variables are not configured on Vercel.'
         });
     }
 
+    const authHeader = 'Basic ' + Buffer.from(`${rzpKeyId}:${rzpKeySecret}`).toString('base64');
+
+    // 3. Single-Use Automatic Post-Redirect Checkout Match
+    if (body.action === 'verify_recent_checkout') {
+        try {
+            const startedAtMs = Number(body.startedAt || 0);
+            if (!startedAtMs || Date.now() - startedAtMs > 20 * 60 * 1000) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Checkout session timed out. Please verify using your Payment ID (pay_...) or 1-Time Email + Phone restore.'
+                });
+            }
+
+            const fromUnix = Math.max(0, Math.floor((startedAtMs - 90000) / 1000));
+            const targetEmail = String(body.email || '').trim().toLowerCase();
+            const targetPhone = normalizePhone10(body.mobile || '');
+            const requestedPlan = Number(body.plan || 0);
+            const minPaise = requestedPlan === 99 ? 9900 : 3900;
+
+            const rzpRes = await fetch(`https://api.razorpay.com/v1/payments?from=${fromUnix}&count=20`, {
+                method: 'GET',
+                headers: { Authorization: authHeader }
+            });
+            const listData = await rzpRes.json();
+            if (!rzpRes.ok || !Array.isArray(listData.items)) {
+                return res.status(400).json({ success: false, message: 'Could not query recent Razorpay payments.' });
+            }
+
+            // ONLY consider unclaimed captured payments >= ₹39
+            const unclaimedPaid = listData.items.filter(p => {
+                const notes = getNotesObj(p);
+                return (
+                    (p.status === 'captured' || p.status === 'authorized') &&
+                    Number(p.amount || 0) >= 3900 &&
+                    !notes.dpd_auto_claimed
+                );
+            });
+
+            // Never allow anonymous auto-claim to grab a protected owner email payment unless BOTH email & phone match
+            const safePool = unclaimedPaid.filter(p => {
+                const pEmail = String(p.email || '').trim().toLowerCase();
+                if (protectedEmails.includes(pEmail)) {
+                    const pPhone = normalizePhone10(p.contact || '');
+                    return !!(targetEmail && targetPhone && pEmail === targetEmail && pPhone === targetPhone);
+                }
+                return true;
+            });
+
+            let match = null;
+            if (targetEmail && targetPhone) {
+                match = safePool.find(p =>
+                    String(p.email || '').trim().toLowerCase() === targetEmail &&
+                    normalizePhone10(p.contact || '') === targetPhone
+                );
+            }
+            if (!match && (targetEmail || targetPhone)) {
+                match = safePool.find(p => {
+                    const pEmail = String(p.email || '').trim().toLowerCase();
+                    const pPhone = normalizePhone10(p.contact || '');
+                    return (targetEmail && pEmail === targetEmail) || (targetPhone && pPhone === targetPhone);
+                });
+            }
+            if (!match) {
+                const strictWindowSec = Math.floor((startedAtMs - 15000) / 1000);
+                match = safePool.find(p =>
+                    Number(p.created_at || 0) >= strictWindowSec &&
+                    Number(p.amount || 0) >= minPaise
+                );
+            }
+
+            if (!match) {
+                return res.status(404).json({
+                    success: false,
+                    pending: true,
+                    message: 'Recent payment not yet detected. Use your pay_... ID or 1-Time Email + Phone restore below.'
+                });
+            }
+
+            const result = buildPassFromPayment(match, signingSecret);
+            if (!result.ok) {
+                return res.status(result.status).json({ success: false, message: result.message });
+            }
+
+            // Permanently mark auto-claimed in Razorpay notes so no stranger can reuse this window
+            const existingNotes = getNotesObj(match);
+            await patchRazorpayPaymentNotes(match.id, authHeader, {
+                ...existingNotes,
+                dpd_auto_claimed: String(Date.now())
+            });
+
+            return res.status(200).json(result.payload);
+        } catch (err) {
+            console.error('Recent checkout lookup error:', err);
+            return res.status(502).json({ success: false, message: 'Error contacting Razorpay.' });
+        }
+    }
+
+    // 4. Two-Factor 1-Time Customer Restore (Requires BOTH matching Email AND 10-digit Phone)
+    if (body.action === 'restore_by_email_phone') {
+        const inputEmail = String(body.email || '').trim().toLowerCase();
+        const inputPhone = normalizePhone10(body.phone || '');
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail) || !inputPhone) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter BOTH a valid Email address and the 10-digit Mobile number used during payment.'
+            });
+        }
+
+        // Prevent anyone from pasting owner/admin support email shown on the website
+        if (protectedEmails.includes(inputEmail)) {
+            return res.status(403).json({
+                success: false,
+                message: 'This email address is protected and cannot be used for public pass restoration. Please use your Razorpay Payment ID ("pay_...") or Owner VIP Key.'
+            });
+        }
+
+        try {
+            const since35Days = Math.floor((Date.now() - 35 * 24 * 60 * 60 * 1000) / 1000);
+            const rzpRes = await fetch(`https://api.razorpay.com/v1/payments?from=${since35Days}&count=100`, {
+                method: 'GET',
+                headers: { Authorization: authHeader }
+            });
+            const listData = await rzpRes.json();
+            if (!rzpRes.ok || !Array.isArray(listData.items)) {
+                return res.status(400).json({ success: false, message: 'Unable to verify transaction details with Razorpay.' });
+            }
+
+            // BOTH Email AND 10-digit Phone must match the exact same payment
+            const matches = listData.items.filter(p => {
+                if (p.status !== 'captured' && p.status !== 'authorized') return false;
+                if (Number(p.amount || 0) < 3900) return false;
+                const pEmail = String(p.email || '').trim().toLowerCase();
+                const pPhone = normalizePhone10(p.contact || '');
+                return pEmail === inputEmail && pPhone === inputPhone;
+            });
+
+            if (!matches.length) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'No active payment found where BOTH Email and Mobile number match. Double-check your Razorpay receipt details or enter your pay_... Payment ID.'
+                });
+            }
+
+            matches.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
+            const targetPayment = matches[0];
+            const notes = getNotesObj(targetPayment);
+
+            // Enforce STRICT 1-Time Email+Phone Restore limit
+            if (Number(notes.dpd_email_restored || 0) >= 1) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'The 1-Time Email & Phone restore has already been used for this payment. For additional security, please enter your private Razorpay Payment ID ("pay_...").'
+                });
+            }
+
+            const result = buildPassFromPayment(targetPayment, signingSecret);
+            if (!result.ok) {
+                return res.status(result.status).json({ success: false, message: result.message });
+            }
+
+            // Permanently mark this 1-Time restore as used inside Razorpay notes
+            await patchRazorpayPaymentNotes(targetPayment.id, authHeader, {
+                ...notes,
+                dpd_email_restored: '1',
+                dpd_email_restored_at: new Date().toISOString()
+            });
+
+            return res.status(200).json(result.payload);
+        } catch (err) {
+            console.error('Email+Phone restore error:', err);
+            return res.status(502).json({ success: false, message: 'Unable to reach Razorpay verification service.' });
+        }
+    }
+
+    // 5. Reject Bare Email or Bare Phone Attempts Safely!
+    if (!rawInput) {
+        return res.status(400).json({ success: false, message: 'Payment ID or Passcode is required.' });
+    }
+
     const isPaymentId = /^pay_[a-zA-Z0-9_-]{8,32}$/i.test(rawInput);
     const isPlinkId = /^plink_[a-zA-Z0-9_-]{8,32}$/i.test(rawInput);
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawInput);
-    const phone10 = normalizePhone10(rawInput);
+
+    if (!isPaymentId && !isPlinkId) {
+        return res.status(401).json({
+            success: false,
+            message: 'Please enter a valid Razorpay Payment ID starting with "pay_", or use the 1-Time Email + Phone restore option below.'
+        });
+    }
 
     try {
-        // 4A. Verify exact pay_... ID
+        // 6A. Verify exact pay_... ID (capped at max 3 manual restores to prevent mass sharing)
         if (isPaymentId) {
             const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(rawInput)}`, {
                 method: 'GET',
@@ -278,12 +428,35 @@ module.exports = async function handler(req, res) {
                     message: `Payment status is "${rzpData.status}". Please use a successful payment receipt.`
                 });
             }
+
+            const notes = getNotesObj(rzpData);
+            const restoreCount = Number(notes.dpd_payid_restores || 0);
+            if (!body.isRedirectCallback && restoreCount >= 3) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Maximum manual device restores (3) reached for this Payment ID. Contact support if you legitimately changed devices.'
+                });
+            }
+
             const result = buildPassFromPayment(rzpData, signingSecret);
             if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
+
+            if (!body.isRedirectCallback) {
+                await patchRazorpayPaymentNotes(rzpData.id, authHeader, {
+                    ...notes,
+                    dpd_payid_restores: String(restoreCount + 1)
+                });
+            } else if (!notes.dpd_auto_claimed) {
+                await patchRazorpayPaymentNotes(rzpData.id, authHeader, {
+                    ...notes,
+                    dpd_auto_claimed: String(Date.now())
+                });
+            }
+
             return res.status(200).json(result.payload);
         }
 
-        // 4B. Verify exact plink_... ID
+        // 6B. Verify exact plink_... ID
         if (isPlinkId) {
             const rzpRes = await fetch(`https://api.razorpay.com/v1/payment_links/${encodeURIComponent(rawInput)}`, {
                 method: 'GET',
@@ -306,45 +479,6 @@ module.exports = async function handler(req, res) {
             if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
             return res.status(200).json(result.payload);
         }
-
-        // 4C. Restore by Email or 10-digit Mobile Number used on Razorpay
-        if (isEmail || phone10) {
-            const since35Days = Math.floor((Date.now() - 35 * 24 * 60 * 60 * 1000) / 1000);
-            const rzpRes = await fetch(`https://api.razorpay.com/v1/payments?from=${since35Days}&count=100`, {
-                method: 'GET',
-                headers: { Authorization: authHeader }
-            });
-            const listData = await rzpRes.json();
-            if (!rzpRes.ok || !Array.isArray(listData.items)) {
-                return res.status(400).json({ success: false, message: 'Unable to look up Razorpay transactions.' });
-            }
-
-            const targetEmail = rawInput.toLowerCase();
-            const matches = listData.items.filter(p => {
-                if (p.status !== 'captured' && p.status !== 'authorized') return false;
-                if (Number(p.amount || 0) < 3900) return false;
-                if (isEmail) return String(p.email || '').trim().toLowerCase() === targetEmail;
-                return normalizePhone10(p.contact || '') === phone10;
-            });
-
-            if (!matches.length) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'No active ₹39/₹99 payment found for that Email/Phone in the last 35 days. Try your "pay_..." ID.'
-                });
-            }
-
-            // Use the most recent valid payment
-            matches.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
-            const result = buildPassFromPayment(matches[0], signingSecret);
-            if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
-            return res.status(200).json(result.payload);
-        }
-
-        return res.status(401).json({
-            success: false,
-            message: 'Invalid format. Enter your Razorpay Payment ID ("pay_..."), Email, or 10-digit Phone number used at checkout.'
-        });
     } catch (err) {
         console.error('Razorpay verification error:', err);
         return res.status(502).json({
