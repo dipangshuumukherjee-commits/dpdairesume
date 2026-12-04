@@ -167,6 +167,7 @@
             cover.style.opacity = '0';
             cover.style.pointerEvents = 'none';
             cover.classList.add('dpd-fade-out');
+            if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
             setTimeout(function() {
                 cover.style.display = 'none';
                 cover.classList.add('dpd-hide');
@@ -525,6 +526,12 @@
                 <span class="px-3 py-1.5 rounded-xl bg-[#0E1C14]/90 border border-[#183124] text-xs font-semibold text-[#DEE7E1] flex items-center gap-1.5 shadow-sm"><span>🇺🇸</span> <span>USA 1-Page Letter</span></span>
                 <span class="px-3 py-1.5 rounded-xl bg-[#0E1C14]/90 border border-[#183124] text-xs font-semibold text-[#DEE7E1] flex items-center gap-1.5 shadow-sm"><span>🇬🇧</span> <span>UK Executive CV</span></span>
                 <span class="px-3 py-1.5 rounded-xl bg-[#0E1C14]/90 border border-[#183124] text-xs font-semibold text-[#DEE7E1] flex items-center gap-1.5 shadow-sm"><span>🇦🇪</span> <span>Dubai Dossier</span></span>
+            </div>
+
+            <!-- COVER PAGE ACTIVE PASS INDICATOR (Shown when Premium is Active) -->
+            <div id="coverPremiumStatusPill" class="hidden max-w-md mx-auto mb-5 px-4 py-2.5 rounded-2xl bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-xs font-bold shadow-[0_0_25px_rgba(16,185,129,0.25)] flex items-center justify-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="coverPremiumStatusText">👑 Premium Pass Active • Unlimited Access Unlocked</span>
             </div>
 
             <!-- DEDICATED COVER PAGE RESUME FILE INPUT -->
@@ -1122,8 +1129,8 @@
                     <button type="button" onclick="downloadFreeWatermarkedPreview()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold py-2 px-3 rounded shadow text-xs flex items-center gap-1.5 transition-transform transform active:scale-95">
                         <span>👁️ Free Watermarked PDF</span>
                     </button>
-                    <button type="button" onclick="displaySubscriptionGateway('word')" class="bg-indigo-700 hover:bg-indigo-600 text-white font-bold py-2 px-3.5 rounded shadow text-xs flex items-center gap-1 transition-transform transform active:scale-95">📝 Download Word (.doc)</button>
-                    <button type="button" onclick="displaySubscriptionGateway('pdf')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3.5 rounded shadow text-xs flex items-center gap-1 transition-transform transform active:scale-95 shadow-emerald-900/40">⭐ Download Clean PDF (Weekly ₹39 / Monthly ₹99)</button>
+                    <button id="btnCleanWordExport" type="button" onclick="displaySubscriptionGateway('word')" class="bg-indigo-700 hover:bg-indigo-600 text-white font-bold py-2 px-3.5 rounded shadow text-xs flex items-center gap-1 transition-transform transform active:scale-95">📝 Download Word (.doc)</button>
+                    <button id="btnCleanPdfExport" type="button" onclick="displaySubscriptionGateway('pdf')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3.5 rounded shadow text-xs flex items-center gap-1 transition-transform transform active:scale-95 shadow-emerald-900/40">⭐ Download Clean PDF (Weekly ₹39 / Monthly ₹99)</button>
                 </div>
             </div>
 
@@ -1339,19 +1346,22 @@
             </div>
 
             <div id="payScreen2" class="hidden">
-                <div class="text-center mb-5">
+                <div class="text-center mb-4">
                     <div class="w-12 h-12 bg-emerald-600/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto text-xl mb-3">🔑</div>
-                    <h3 class="text-lg font-black text-slate-100">Restore Premium Access</h3>
-                    <p class="text-xs text-slate-400 mt-1 px-2">Paid previously or on another device? Enter your <strong class="text-slate-200">Razorpay Payment ID</strong> (from email/SMS) or Owner Key to restore access instantly.</p>
+                    <h3 class="text-lg font-black text-slate-100">Activate or Restore Premium Pass</h3>
+                    <p class="text-xs text-slate-400 mt-1 px-2">Enter your <strong class="text-slate-200">Razorpay Payment ID</strong> (<span class="text-amber-400 font-mono">pay_...</span>), or the <strong class="text-slate-200">Email / Phone Number</strong> used during payment.</p>
                 </div>
-                <div class="bg-slate-900 rounded-xl p-3 mb-4 text-xs text-slate-400 border border-slate-700">
-                    💡 <b>Payment ID:</b> Starts with <span class="text-amber-400 font-mono">pay_...</span> on your SMS or email receipt.
+                <button type="button" onclick="autoVerifyRecentCheckoutFromModal()" id="btnAutoDetectPay" class="w-full mb-3 py-2.5 px-3 rounded-lg bg-blue-900/40 hover:bg-blue-800/50 border border-blue-500/40 text-blue-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <span>🔄 Just Paid ₹39 or ₹99? Auto-Detect My Payment</span>
+                </button>
+                <div class="bg-slate-900 rounded-xl p-2.5 mb-3 text-[11px] text-slate-400 border border-slate-700">
+                    💡 Your pass stays active for <b>7 Days (₹39)</b> or <b>30 Days (₹99)</b> from your exact payment date & automatically remembers remaining days.
                 </div>
-                <input id="paymentIdInput" type="text" placeholder="Paste Payment ID (e.g. pay_...) or Access Key..." class="w-full bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-4 py-3 text-sm text-slate-100 placeholder-slate-500 mb-3 outline-none">
+                <input id="paymentIdInput" type="text" placeholder="Enter pay_... ID, Email, 10-digit Phone, or Key..." class="w-full bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-4 py-3 text-sm text-slate-100 placeholder-slate-500 mb-3 outline-none">
                 <div id="verifyError" class="hidden text-xs text-red-400 mb-3 bg-red-950/30 border border-red-800 rounded-lg px-3 py-2"></div>
                 <div class="grid grid-cols-2 gap-3">
-                    <button onclick="showPayScreen1()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs py-3 px-4 rounded-lg transition-colors">← Go Back</button>
-                    <button onclick="verifyPaymentAndActivate()" id="verifyBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-3 px-4 rounded-lg shadow">Activate Access ✓</button>
+                    <button type="button" onclick="showPayScreen1()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs py-3 px-4 rounded-lg transition-colors">← Go Back</button>
+                    <button type="button" onclick="verifyPaymentAndActivate()" id="verifyBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-3 px-4 rounded-lg shadow">Activate Access ✓</button>
                 </div>
             </div>
         </div>
@@ -2349,7 +2359,7 @@ function _getAccessDaysRemaining() {
     if (!passExpiry) return 0;
     const expiry = parseInt(passExpiry, 10);
     if (isNaN(expiry) || Date.now() >= expiry) return 0;
-    return Math.floor((expiry - Date.now()) / (24 * 60 * 60 * 1000));
+    return Math.max(1, Math.ceil((expiry - Date.now()) / (24 * 60 * 60 * 1000)));
 }
 
 function checkActiveSubscriptionPass() {
@@ -2422,37 +2432,65 @@ function checkActiveSubscriptionPass() {
 }
 
 function _getAccessLabel() {
-    let passExpiry = null;
-    try { passExpiry = localStorage.getItem('dpd_pass_expiry'); } catch(e) {}
-    if (!passExpiry) passExpiry = getCookieVal('dpd_pass_expiry');
-    if (!passExpiry) return 'Free mode';
-    const expiry = parseInt(passExpiry, 10);
-    if (isNaN(expiry) || Date.now() >= expiry) return 'Free mode';
-    const days = Math.floor((expiry - Date.now()) / (24 * 60 * 60 * 1000));
+    if (!checkActiveSubscriptionPass()) return 'Free mode';
+    const days = _getAccessDaysRemaining();
     let plan = '';
     try { plan = localStorage.getItem('dpd_pass_plan') || ''; } catch(e) {}
     if (!plan) plan = getCookieVal('dpd_pass_plan') || '';
-    if (plan === 'vip' || days > 100) return '👑 Owner VIP Active';
+    if (plan === 'vip' || days > 100) return `👑 Owner VIP (${days}d left)`;
     if (plan === '99' || plan === '59' || days > 7) return `⭐ Monthly (${days}d left)`;
     if (plan === '39' || plan === '19') return `⚡ Weekly (${days}d left)`;
-    return days > 0 ? `Premium ${days}d left` : 'Premium active';
+    return days > 0 ? `👑 Premium (${days}d left)` : '👑 Premium active';
 }
 
 function renderSubscriptionStatusIndicator() {
     const wm = document.getElementById('dpdWatermark');
     if (wm) wm.style.display = 'none';
+    const diagWm = document.getElementById('dpdDiagonalWatermark');
+    const isActive = checkActiveSubscriptionPass();
+    if (diagWm && isActive) diagWm.style.display = 'none';
+
+    const label = isActive ? _getAccessLabel() : 'Free mode';
     const badge = document.getElementById('subscriptionStatusBadge');
-    if (!badge) return;
-    if (checkActiveSubscriptionPass()) {
-        badge.innerText = _getAccessLabel();
-        badge.style.background = '#065f46'; badge.style.color = '#d1fae5';
-        const ownerLeadsBtn = document.getElementById('btnOwnerExportLeads');
-        if (ownerLeadsBtn) {
-            if (typeof isOwnerVIP === 'function' && isOwnerVIP()) ownerLeadsBtn.classList.remove('hidden');
+    if (badge) {
+        if (isActive) {
+            badge.innerText = label;
+            badge.style.background = '#065f46';
+            badge.style.color = '#d1fae5';
+            badge.style.borderColor = '#10b981';
+        } else {
+            badge.innerHTML = 'Free mode <span class="text-[#DFB76C] ml-1 underline cursor-pointer">Restore ➔</span>';
+            badge.style.background = '#112219';
+            badge.style.color = '#C2D1C7';
         }
-    } else {
-        badge.innerHTML = 'Free mode <span class="text-[#DFB76C] ml-1 underline cursor-pointer">Restore ➔</span>';
-        badge.style.background = '#112219'; badge.style.color = '#C2D1C7';
+    }
+
+    const coverPill = document.getElementById('coverPremiumStatusPill');
+    const coverPillText = document.getElementById('coverPremiumStatusText');
+    if (coverPill && coverPillText) {
+        if (isActive) {
+            coverPillText.innerText = `${label} — Clean PDF, Word & Unlimited AI Unlocked`;
+            coverPill.classList.remove('hidden');
+        } else {
+            coverPill.classList.add('hidden');
+        }
+    }
+
+    const pdfBtn = document.getElementById('btnCleanPdfExport');
+    if (pdfBtn) {
+        pdfBtn.innerText = isActive
+            ? '⭐ Download Clean PDF (Premium Active ✓)'
+            : '⭐ Download Clean PDF (Weekly ₹39 / Monthly ₹99)';
+    }
+    const wordBtn = document.getElementById('btnCleanWordExport');
+    if (wordBtn) {
+        wordBtn.innerText = isActive ? '📝 Download Word (.doc) ✓' : '📝 Download Word (.doc)';
+    }
+
+    const ownerLeadsBtn = document.getElementById('btnOwnerExportLeads');
+    if (ownerLeadsBtn) {
+        if (typeof isOwnerVIP === 'function' && isOwnerVIP()) ownerLeadsBtn.classList.remove('hidden');
+        else ownerLeadsBtn.classList.add('hidden');
     }
 }
 
@@ -5361,12 +5399,67 @@ function executePremiumSecureCheckout() {
     localStorage.setItem('dpd_last_plan', String(val));
     try { sessionStorage.setItem('dpd_checkout_plan', String(val)); } catch(e) {}
     try { sessionStorage.setItem('dpd_checkout_time', String(Date.now())); } catch(e) {}
+    try {
+        const cEmail = (document.getElementById('formEmail')?.value || engineState.personal?.email || '').trim().toLowerCase();
+        const cMobile = (document.getElementById('formMobile')?.value || engineState.personal?.mobile || '').replace(/\D/g, '').slice(-10);
+        localStorage.setItem('dpd_pending_checkout', JSON.stringify({
+            plan: val,
+            startedAt: Date.now(),
+            email: cEmail,
+            mobile: cMobile
+        }));
+    } catch(e) {}
     try { localStorage.setItem('dpd_form_backup', JSON.stringify(engineState)); } catch(e) {}
     window.location.href = paymentUrl;
 }
 
 function showPayScreen1() { document.getElementById('payScreen1').classList.remove('hidden'); document.getElementById('payScreen2').classList.add('hidden'); document.getElementById('verifyError').classList.add('hidden'); if(document.getElementById('paymentIdInput')) document.getElementById('paymentIdInput').value = ''; }
 function showPayScreen2() { document.getElementById('payScreen1').classList.add('hidden'); document.getElementById('payScreen2').classList.remove('hidden'); }
+
+async function autoVerifyRecentCheckoutFromModal() {
+    const btn = document.getElementById('btnAutoDetectPay');
+    const origText = btn ? btn.innerHTML : '';
+    if (btn) { btn.innerHTML = '<span>⏳ Checking Razorpay transactions...</span>'; btn.disabled = true; }
+    const errEl = document.getElementById('verifyError');
+    if (errEl) errEl.classList.add('hidden');
+
+    let pending = null;
+    try { pending = JSON.parse(localStorage.getItem('dpd_pending_checkout') || 'null'); } catch(e) {}
+    const plan = (pending && pending.plan) ? pending.plan : (parseInt(localStorage.getItem('dpd_last_plan') || '0', 10) || 99);
+    const startedAt = (pending && pending.startedAt) ? pending.startedAt : (Date.now() - 25 * 60 * 1000);
+    const email = (pending && pending.email) ? pending.email : (document.getElementById('formEmail')?.value || '').trim().toLowerCase();
+    const mobile = (pending && pending.mobile) ? pending.mobile : (document.getElementById('formMobile')?.value || '').replace(/\D/g, '').slice(-10);
+
+    try {
+        const res = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verify_recent_checkout', plan, startedAt, email, mobile })
+        });
+        let data = null;
+        try { data = await res.json(); } catch(e) {}
+        if (res.ok && data && data.success && data.token) {
+            try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
+            setPersistentPass(data.days || (data.plan === 99 ? 30 : 7), data.plan || plan, data.token, data.expiry);
+            closeSubscriptionGateway();
+            renderSubscriptionStatusIndicator();
+            document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
+            const banner = document.getElementById('successBanner');
+            if (banner) {
+                banner.innerText = `🎉 Payment Detected! ${data.plan === 99 ? 'Monthly' : 'Weekly'} Pass active for ${data.days || 30} days.`;
+                banner.classList.remove('hidden');
+                setTimeout(() => banner.classList.add('hidden'), 9000);
+            }
+            if (btn) { btn.innerHTML = origText; btn.disabled = false; }
+            setTimeout(() => dpdSmartPrint(), 600);
+            return;
+        }
+        showVerifyError((data && data.message) || 'Recent payment not detected automatically. Paste your pay_... ID or checkout Email/Phone below.');
+    } catch (e) {
+        showVerifyError('Could not connect to verification server. Paste your pay_... ID below or check your internet.');
+    }
+    if (btn) { btn.innerHTML = origText; btn.disabled = false; }
+}
 
 async function sha256Hex(str) {
     if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
@@ -5403,6 +5496,7 @@ async function verifyPaymentAndActivate() {
         try { data = await res.json(); } catch(e) {}
 
         if (res.ok && data && data.success && data.token) {
+            try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
             setPersistentPass(data.days || 30, data.plan || plan, data.token, data.expiry);
             closeSubscriptionGateway();
             renderSubscriptionStatusIndicator();
@@ -6210,9 +6304,15 @@ window.onload = async function() {
     if (!plan) plan = 99; // Default to Monthly pass
     
     let returningFromPayment = false;
+    let promptPendingPaymentRecovery = false;
     let hasFormBackup = !!localStorage.getItem('dpd_form_backup');
 
-    // Only treat redirect as payment callback when an authentic Razorpay ID is present
+    let pendingCheckout = null;
+    try { pendingCheckout = JSON.parse(localStorage.getItem('dpd_pending_checkout') || 'null'); } catch(e) {}
+    const isRecentCheckoutWindow = !!(pendingCheckout && pendingCheckout.startedAt && (Date.now() - pendingCheckout.startedAt < 30 * 60 * 1000));
+    const isRazorpayReferrer = typeof document !== 'undefined' && /razorpay\.com|rzp\.io/i.test(document.referrer || '');
+
+    // 1. Check explicit Razorpay redirect params
     const validPaymentId = (paymentId && /^pay_[a-zA-Z0-9_-]{8,32}$/i.test(paymentId.trim())) ? paymentId.trim() : '';
     const validPlinkId = (plinkId && /^plink_[a-zA-Z0-9_-]{8,32}$/i.test(plinkId.trim())) ? plinkId.trim() : '';
     const isPaidRedirect = !!(validPaymentId || (validPlinkId && (!plinkStatus || plinkStatus === 'paid' || plinkStatus === 'success')));
@@ -6222,7 +6322,6 @@ window.onload = async function() {
         try { sessionStorage.removeItem('dpd_checkout_plan'); } catch(e) {}
         try { sessionStorage.removeItem('dpd_checkout_time'); } catch(e) {}
 
-        // Strictly verify transaction with Razorpay via Vercel backend before activating
         try {
             const vRes = await fetch('/api/verify-payment', {
                 method: 'POST',
@@ -6231,22 +6330,54 @@ window.onload = async function() {
             });
             const vData = vRes.ok ? await vRes.json() : null;
             if (vData && vData.success && vData.token) {
+                try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
                 setPersistentPass(vData.days || (plan === 99 ? 30 : 7), vData.plan || plan, vData.token, vData.expiry);
                 localStorage.setItem('dpd_app_ver', 'dpd_v7_global_multi');
                 returningFromPayment = true;
             } else {
-                const banner = document.getElementById('successBanner');
-                if (banner) {
-                    banner.innerText = '⚠️ Payment verification pending or incomplete. If charged, click "Already Paid?" to enter your Payment ID.';
-                    banner.classList.remove('hidden');
-                    setTimeout(() => banner.classList.add('hidden'), 9000);
-                }
+                promptPendingPaymentRecovery = true;
             }
         } catch(e) {
             console.warn('Could not verify Razorpay callback with server:', e);
+            promptPendingPaymentRecovery = true;
         }
 
         window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (!checkActiveSubscriptionPass() && (isRecentCheckoutWindow || isRazorpayReferrer)) {
+        // 2. Handles Razorpay Payment Pages (rzp.io/rzp/...) that redirect cleanly WITHOUT query params!
+        const chkPlan = (pendingCheckout && pendingCheckout.plan) ? pendingCheckout.plan : plan;
+        const chkStart = (pendingCheckout && pendingCheckout.startedAt) ? pendingCheckout.startedAt : (Date.now() - 15 * 60 * 1000);
+        const chkEmail = (pendingCheckout && pendingCheckout.email) ? pendingCheckout.email : '';
+        const chkMobile = (pendingCheckout && pendingCheckout.mobile) ? pendingCheckout.mobile : '';
+
+        try {
+            const vRes = await fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'verify_recent_checkout',
+                    plan: chkPlan,
+                    startedAt: chkStart,
+                    email: chkEmail,
+                    mobile: chkMobile
+                })
+            });
+            const vData = vRes.ok ? await vRes.json() : null;
+            if (vData && vData.success && vData.token) {
+                try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
+                try { sessionStorage.removeItem('dpd_checkout_plan'); } catch(e) {}
+                try { sessionStorage.removeItem('dpd_checkout_time'); } catch(e) {}
+                setPersistentPass(vData.days || (chkPlan === 99 ? 30 : 7), vData.plan || chkPlan, vData.token, vData.expiry);
+                localStorage.setItem('dpd_app_ver', 'dpd_v7_global_multi');
+                returningFromPayment = true;
+            } else if (isRazorpayReferrer || (pendingCheckout && (Date.now() - pendingCheckout.startedAt > 8000))) {
+                // User returned from Razorpay page after >8s checkout flow; clear pending marker & prompt 1-click confirmation
+                try { localStorage.removeItem('dpd_pending_checkout'); } catch(e) {}
+                promptPendingPaymentRecovery = true;
+            }
+        } catch(e) {
+            console.warn('Auto recent payment lookup error:', e);
+        }
     }
 
     let formRestored = false;
@@ -6313,15 +6444,20 @@ window.onload = async function() {
         closeSubscriptionGateway();
         const activePlan = parseInt(localStorage.getItem('dpd_pass_plan') || '99', 10);
         const isMonthly = (activePlan === 99 || activePlan === 59);
-        const days = isMonthly ? 30 : 7;
-        const planTitle = isMonthly ? 'Monthly Unlimited Pass (30 Days)' : 'Weekly Access Pass (7 Days)';
+        const days = _getAccessDaysRemaining() || (isMonthly ? 30 : 7);
+        const planTitle = isMonthly ? `Monthly Unlimited Pass (${days} Days Left)` : `Weekly Access Pass (${days} Days Left)`;
         const banner = document.getElementById('successBanner');
         if (banner) { 
-            banner.innerHTML = `🎉 <strong>Payment Confirmed!</strong> Your <strong>${planTitle}</strong> is active! Unlocked full ATS downloads. Your resume is downloading...`; 
+            banner.innerHTML = `🎉 <strong>Payment Confirmed!</strong> Your <strong>${planTitle}</strong> is active! Unlocked full ATS downloads & unlimited AI. Your resume is downloading...`; 
             banner.classList.remove('hidden'); 
             setTimeout(() => banner.classList.add('hidden'), 9000); 
         }
         setTimeout(() => dpdSmartPrint(), 800);
+    } else if (promptPendingPaymentRecovery && !checkActiveSubscriptionPass()) {
+        document.getElementById('dpdCoverPage')?.classList.add('dpd-hide');
+        document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
+        showPayScreen2();
+        showVerifyError('Just finished paying ₹39 or ₹99? Click "Auto-Detect My Payment" above, or enter your pay_... ID / Email / Phone used at Razorpay.');
     }
     renderSubscriptionStatusIndicator();
 
