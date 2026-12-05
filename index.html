@@ -2328,9 +2328,10 @@ function setPersistentPass(days, plan, serverToken, customExpiry) {
     try { sessionStorage.setItem('dpd_pass_token', token); } catch(e) {}
     try {
         if (typeof document !== 'undefined' && typeof document.cookie === 'string') {
-            document.cookie = 'dpd_pass_expiry=' + expiry + '; max-age=' + (365 * 24 * 60 * 60) + '; path=/; SameSite=Lax';
-            document.cookie = 'dpd_pass_plan=' + encodeURIComponent(String(plan)) + '; max-age=' + (365 * 24 * 60 * 60) + '; path=/; SameSite=Lax';
-            document.cookie = 'dpd_pass_token=' + encodeURIComponent(token) + '; max-age=' + (365 * 24 * 60 * 60) + '; path=/; SameSite=Lax';
+            const ttlSec = Math.max(60, Math.ceil((expiry - Date.now()) / 1000));
+            document.cookie = 'dpd_pass_expiry=' + expiry + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
+            document.cookie = 'dpd_pass_plan=' + encodeURIComponent(String(plan)) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
+            document.cookie = 'dpd_pass_token=' + encodeURIComponent(token) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
         }
     } catch(e) {}
 }
@@ -2360,7 +2361,10 @@ function verifyServerTokenIntegrity(token) {
 function handleSubscriptionBadgeClick() {
     if (checkActiveSubscriptionPass()) {
         const days = _getAccessDaysRemaining();
-        alert('👑 Your Premium Pass is active! (' + days + ' days remaining)\nYou have unlimited ATS-approved Word & PDF resume exports.');
+        const passExp = parseInt(localStorage.getItem('dpd_pass_expiry') || getCookieVal('dpd_pass_expiry') || '0', 10);
+        const expDateStr = passExp ? new Date(passExp).toLocaleString() : '';
+        const unit = days === 1 ? 'day' : 'days';
+        alert(`👑 Your Premium Pass is active! (${days} ${unit} remaining)\nValid until: ${expDateStr}\nYou have unlimited ATS-approved Word, Clean PDF & AI resume exports.`);
     } else {
         document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
         showPayScreen2();
@@ -2371,6 +2375,9 @@ function _getAccessDaysRemaining() {
     let passExpiry = null;
     try { passExpiry = localStorage.getItem('dpd_pass_expiry'); } catch(e) {}
     if (!passExpiry) passExpiry = getCookieVal('dpd_pass_expiry');
+    if (!passExpiry) {
+        try { passExpiry = sessionStorage.getItem('dpd_pass_expiry'); } catch(e) {}
+    }
     if (!passExpiry) return 0;
     const expiry = parseInt(passExpiry, 10);
     if (isNaN(expiry) || Date.now() >= expiry) return 0;
@@ -2507,6 +2514,18 @@ function renderSubscriptionStatusIndicator() {
         if (typeof isOwnerVIP === 'function' && isOwnerVIP()) ownerLeadsBtn.classList.remove('hidden');
         else ownerLeadsBtn.classList.add('hidden');
     }
+}
+
+if (typeof document !== 'undefined' && !window._dpdCountdownWatcherAdded) {
+    window._dpdCountdownWatcherAdded = true;
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && typeof renderSubscriptionStatusIndicator === 'function') {
+            renderSubscriptionStatusIndicator();
+        }
+    });
+    setInterval(() => {
+        if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
+    }, 60 * 60 * 1000);
 }
 
 function switchSection(n) {
