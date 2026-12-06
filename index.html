@@ -717,7 +717,7 @@
                     </div>
                     <span class="text-[10px] text-[#8FA897] shrink-0">🔒 Instant Save • Zero Spam</span>
                 </div>
-                <form id="coverInlineLeadForm" onsubmit="submitInlineCoverLead(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <form id="coverInlineLeadForm" data-clarity-mask="true" onsubmit="submitInlineCoverLead(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <input id="coverLeadContact" type="text" required placeholder="WhatsApp No. or Email address..." class="sm:col-span-5 bg-[#0E1C14] border border-[#234433] focus:border-[#DFB76C] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#8FA897] outline-none">
                     <input id="coverLeadRole" type="text" placeholder="Target Role (e.g. Analyst, Sales, Dev)" class="sm:col-span-4 bg-[#0E1C14] border border-[#234433] focus:border-[#DFB76C] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#8FA897] outline-none">
                     <button id="btnCoverLeadSubmit" type="submit" class="sm:col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer whitespace-nowrap">
@@ -1280,7 +1280,7 @@
 
             <!-- LIVE RESUME PREVIEW CANVAS -->
             <div id="dpdPrintRoot" class="w-full overflow-x-auto rounded-xl custom-scroll print:overflow-visible print:w-full">
-                <div id="printTargetSandbox" class="resume-print-canvas p-10 mx-auto print-full-width select-none" style="position:relative;">
+                <div id="printTargetSandbox" data-clarity-mask="true" class="resume-print-canvas p-10 mx-auto print-full-width select-none" style="position:relative;">
                     <div id="dpdDiagonalWatermark" style="display:none; position:absolute; inset:0; pointer-events:none; z-index:90; align-items:center; justify-content:center; overflow:hidden;">
                         <div style="transform: rotate(-32deg); font-size: 24px; font-weight: 900; color: rgba(180, 83, 9, 0.22); text-transform: uppercase; letter-spacing: 3px; text-align: center; border: 3px dashed rgba(180, 83, 9, 0.35); padding: 18px 24px; border-radius: 10px; background: rgba(254, 243, 199, 0.08);">
                             SAMPLE PREVIEW • DPD AI RESUME<br>
@@ -1415,8 +1415,8 @@
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-slate-100 mb-2 border-b border-slate-700 pb-1">5. Cookies & Tracking</h3>
-                    <p class="text-slate-400 text-xs">This website does <strong class="text-slate-200">not use tracking cookies, analytics scripts, or third-party advertising pixels</strong>. We do not use Google Analytics, Facebook Pixel, or any similar tracking technology.</p>
+                    <h3 class="font-semibold text-slate-100 mb-2 border-b border-slate-700 pb-1">5. Cookies &amp; Privacy-Masked Analytics</h3>
+                    <p class="text-slate-400 text-xs">We store essential session/draft preferences locally in your browser. To improve layout usability without collecting sensitive resume details, we use <strong class="text-slate-200">Microsoft Clarity</strong> UX analytics with strict privacy masking (<code class="text-emerald-400 bg-slate-900/50 px-1 rounded">data-clarity-mask</code>) applied to all resume previews, personal contact fields, cover letters, and API keys—never exposing your personal resume text. We may also measure anonymous conversion events (such as button clicks or completed pass activations) when enabled.</p>
                 </div>
 
                 <div>
@@ -1457,7 +1457,7 @@
     </div>
 
     <!-- MODAL 5: GEMINI AI API KEY CONFIGURATION -->
-    <div id="geminiApiKeyModalGate" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[90] no-print">
+    <div id="geminiApiKeyModalGate" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[90] no-print">
         <div class="bg-slate-800 border border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl relative">
             <button type="button" onclick="closeGeminiApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none" title="Close">✕</button>
             <div class="text-center mb-5">
@@ -1488,7 +1488,7 @@
     </div>
 
     <!-- MODAL 1: SUBSCRIPTION PAYMENT GATE (RAZORPAY ₹39 & ₹99) -->
-    <div id="subscriptionModalGate" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
+    <div id="subscriptionModalGate" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
         <div class="bg-slate-800 border border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl">
             <div id="payScreen1">
                 <div class="text-center mb-5">
@@ -1558,7 +1558,7 @@
     </div>
 
     <!-- MODAL 2: 1-CLICK AI COVER LETTER GENERATOR (HIGH VALUE FEATURE) -->
-    <div id="coverLetterModalGate" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
+    <div id="coverLetterModalGate" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
         <div class="bg-slate-800 border border-slate-700 max-w-2xl w-full rounded-2xl p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
             <button onclick="closeCoverLetterModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none">✕</button>
             
@@ -1779,7 +1779,7 @@
     </div>
 
     <!-- MODAL 6: LEAD CAPTURE ("SAVE PROGRESS & GET ATS REPORT VIA WHATSAPP/EMAIL") -->
-    <div id="dpdLeadCaptureModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
+    <div id="dpdLeadCaptureModal" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
         <div class="bg-slate-900 border border-blue-500/50 max-w-md w-full rounded-2xl p-6 shadow-2xl relative text-slate-100">
             <button type="button" onclick="closeLeadCaptureModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
             <div class="text-center mb-4">
@@ -6777,7 +6777,7 @@ window.onload = async function() {
             metaPixelId: "",        // e.g. "123456789012345" (Meta / Facebook Ads)
             linkedInPartnerId: "",  // e.g. "6543210" (LinkedIn Insight Tag)
             ga4MeasurementId: "",   // e.g. "G-XXXXXXXXXX" (Google Analytics 4)
-            clarityProjectId: ""    // e.g. "abc123xyz" (Microsoft Clarity Free AI Heatmaps)
+            clarityProjectId: "zosoqcsx73"    // Microsoft Clarity Free AI Heatmaps & Session Replays
         };
 
         function getTrackId(cfgKey, lsKey) {
