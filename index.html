@@ -6774,9 +6774,9 @@ window.onload = async function() {
     (function() {
         // PASTE YOUR LIVE TRACKING IDs BELOW BEFORE DEPLOYING TO VERIFY ADS & BEHAVIOR
         window.DPD_TRACKING_CONFIG = {
-            metaPixelId: "",        // e.g. "123456789012345" (Meta / Facebook Ads)
-            linkedInPartnerId: "",  // e.g. "6543210" (LinkedIn Insight Tag)
-            ga4MeasurementId: "",   // e.g. "G-XXXXXXXXXX" (Google Analytics 4)
+            metaPixelId: "2223022261760505",  // Meta (Facebook) Pixel ID
+            linkedInPartnerId: "11457553",    // LinkedIn Insight Tag Partner ID
+            ga4MeasurementId: "G-976S0LMFN9", // Google Analytics 4 Measurement ID
             clarityProjectId: "zosoqcsx73"    // Microsoft Clarity Free AI Heatmaps & Session Replays
         };
 
@@ -6933,12 +6933,23 @@ window.onload = async function() {
             }
         });
 
-        // Wrap closeLeadCaptureModal cleanly to track dismissal so we never nag twice
+        // Wrap closeLeadCaptureModal & submitLeadCaptureForm cleanly without touching main modal code
         if (typeof window.closeLeadCaptureModal === 'function') {
             const _origCloseLead = window.closeLeadCaptureModal;
             window.closeLeadCaptureModal = function() {
                 try { sessionStorage.setItem('dpd_lead_prompted', '1'); } catch(e) {}
                 return _origCloseLead.apply(this, arguments);
+            };
+        }
+        if (typeof window.submitLeadCaptureForm === 'function') {
+            const _origSubmitLead = window.submitLeadCaptureForm;
+            window.submitLeadCaptureForm = function(e) {
+                try {
+                    const c = (document.getElementById('leadInputContact')?.value || '').trim();
+                    const r = (document.getElementById('leadInputRole')?.value || '').trim() || 'Job Seeker';
+                    if (c) window.dpdTrackGrowthEvent('Lead', { content_name: 'studio_lead_modal', role: r });
+                } catch(err) {}
+                return _origSubmitLead.apply(this, arguments);
             };
         }
 
