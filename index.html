@@ -49,43 +49,47 @@
     }
     </script>
 
-    <!-- Google Search Console Site Verification -->
-    <meta name="google-search-console" content="GSC_VERIFICATION_CODE_HERE" />
+    <!-- Google Search Console Site Verification (Paste your GSC code inside content="" below) -->
+    <meta name="google-site-verification" content="" />
+
+    <!-- Google Rich Snippet FAQ Schema for Higher Search CTR -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is DPD AI Resume Builder free to build and check ATS score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can upload your PDF or DOCX resume, build from scratch across 11 templates, run live ATS keyword matching, try 1 free AI bullet optimization, and preview watermarked PDFs completely free with no sign-up required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which country resume standards are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DPD AI Resume supports 1-click formatting for India Corporate (A4), USA 1-Page Letter (strict EEO compliant, no photo), UK Executive CV (British English), and Dubai / UAE Dossier (visa status, driving license & photo)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does clean unwatermarked PDF and Word export cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Weekly Access Pass is ₹39 for 7 days unlimited downloads, and Monthly Unlimited Pass is ₹99 for 30 days including unlimited AI bullet optimization and AI Cover Letters."
+          }
+        }
+      ]
+    }
+    </script>
     <!-- Official Legal Protection & Copyright Metadata -->
     <meta name="copyright" content="© 2026 DPD AI Resume Builder by Dipangshu Mukherjee. All Rights Reserved." />
     <meta name="author" content="Dipangshu Mukherjee" />
     <meta name="robots" content="index, follow" />
 
-    <!-- MODAL 5: GEMINI AI API KEY CONFIGURATION -->
-    <div id="geminiApiKeyModalGate" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[90] no-print">
-        <div class="bg-slate-800 border border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl relative">
-            <button type="button" onclick="closeGeminiApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none" title="Close">✕</button>
-            <div class="text-center mb-5">
-                <div class="w-12 h-12 bg-blue-600/20 text-blue-400 rounded-full flex items-center justify-center mx-auto text-xl mb-3">🔑</div>
-                <h3 class="text-lg font-black text-slate-100">Google Gemini AI Setup</h3>
-                <p class="text-xs text-slate-400 mt-1">Configure your free Google AI Studio key for 100% automated AI resume parsing.</p>
-            </div>
-            <div class="space-y-4 text-xs">
-                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/70 text-slate-300 space-y-1.5 leading-relaxed">
-                    <p class="font-bold text-slate-200">💡 Two ways to activate AI extraction:</p>
-                    <ol class="list-decimal pl-4 space-y-1 text-slate-400">
-                        <li><b>In Vercel (Recommended):</b> Add <code class="text-emerald-400 font-mono">GEMINI_API_KEY</code> under <i>Project Settings &rarr; Environment Variables</i> and redeploy.</li>
-                        <li><b>Direct in Browser:</b> Paste your key below to save it locally in your browser immediately.</li>
-                    </ol>
-                    <p class="pt-1 text-[11px] text-slate-400">Get a 100% free Gemini API key at: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-400 underline font-semibold">aistudio.google.com</a></p>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Your Gemini API Key (starts with AIzaSy...)</label>
-                    <input id="customGeminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-600 focus:border-blue-500 rounded-lg px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none font-mono">
-                </div>
-                <div id="geminiKeyStatusFeedback" class="hidden text-xs py-2 px-3 rounded-lg"></div>
-                <div class="grid grid-cols-2 gap-2 pt-2">
-                    <button type="button" onclick="saveGeminiApiKey()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow">Save Key ✓</button>
-                    <button type="button" onclick="removeGeminiApiKey()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-2.5 px-3 rounded-lg text-xs">Clear Key</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
 <script>
     // Silence Tailwind CDN production warning (cosmetic only, not an error)
@@ -260,11 +264,12 @@
             z-index: 60;
             background-color: #050B08;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             overflow-x: hidden;
             overflow-y: auto;
-            padding: 1.5rem;
+            padding: 2.25rem 1.25rem 4rem 1.25rem;
             transition: opacity 0.45s ease, transform 0.45s ease;
         }
         #dpdCoverPage.dpd-fade-out {
@@ -703,6 +708,28 @@
             </div>
         </div>
         
+            <!-- INSTANT MOBILE LEAD MAGNET BAR (Captures Ad Traffic Leads Before Studio Entry) -->
+            <div class="mt-7 max-w-2xl mx-auto bg-[#070D09]/90 border border-[#DFB76C]/35 rounded-2xl p-4 sm:p-5 text-left shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="inline-block text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-700/50 px-2 py-0.5 rounded mb-1">FREE ON MOBILE & DESKTOP</span>
+                        <h2 class="text-xs sm:text-sm font-black text-white">Get Your Free 100% ATS Resume Checklist & Direct Studio Link</h2>
+                    </div>
+                    <span class="text-[10px] text-[#8FA897] shrink-0">🔒 Instant Save • Zero Spam</span>
+                </div>
+                <form id="coverInlineLeadForm" onsubmit="submitInlineCoverLead(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <input id="coverLeadContact" type="text" required placeholder="WhatsApp No. or Email address..." class="sm:col-span-5 bg-[#0E1C14] border border-[#234433] focus:border-[#DFB76C] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#8FA897] outline-none">
+                    <input id="coverLeadRole" type="text" placeholder="Target Role (e.g. Analyst, Sales, Dev)" class="sm:col-span-4 bg-[#0E1C14] border border-[#234433] focus:border-[#DFB76C] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#8FA897] outline-none">
+                    <button id="btnCoverLeadSubmit" type="submit" class="sm:col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer whitespace-nowrap">
+                        Get Free Kit ➔
+                    </button>
+                </form>
+                <div id="coverLeadSuccessMsg" class="hidden mt-2.5 text-xs text-emerald-300 font-semibold bg-emerald-950/60 border border-emerald-700/60 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <span>✅ Saved! Your ATS Checklist & workspace link are ready.</span>
+                    <button type="button" onclick="enterResumeBuilderStudio()" class="underline text-[#DFB76C] font-black cursor-pointer">Open Studio Now ➔</button>
+                </div>
+            </div>
+
     <!-- Social Proof Footer -->
             <div class="pt-6 mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-[#8FA897] border-t border-[#183124]">
                 <div class="flex items-center gap-1 text-[#DFB76C] font-bold">
@@ -715,6 +742,123 @@
                 <a href="manual.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#DFB76C] hover:underline cursor-pointer transition-colors duration-150">📖 User Manual</a>
                 <span>•</span>
                 <button type="button" onclick="openPrivacyPolicyModal()" class="hover:text-[#DFB76C] hover:underline cursor-pointer transition-colors duration-150">🔒 Privacy Policy</button>
+            </div>
+        </div>
+
+        <!-- BELOW-THE-FOLD CONVERSION PROOF, 11 TEMPLATES GALLERY, TRANSPARENT PRICING & SEO FAQ -->
+        <div class="relative z-10 w-full max-w-4xl mt-8 space-y-6 text-left">
+
+            <!-- 1. Before vs After ATS Transformation Proof -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl">
+                <div class="text-center mb-5">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#DFB76C]">Why 75% of Resumes Fail Automated Bots</span>
+                    <h2 class="text-lg sm:text-2xl font-black text-white mt-1">See the Real Before vs. After Transformation</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-red-950/25 border border-red-800/50 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-red-300">❌ Typical Resume (Auto-Rejected)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-red-900/70 text-red-200 font-black text-[11px]">38% ATS</span>
+                        </div>
+                        <p class="text-slate-300 italic">"Worked on reports, managed stock, helped team with daily tasks."</p>
+                        <ul class="text-[11px] text-red-300/90 space-y-1 list-disc list-inside">
+                            <li>Broken multi-layer graphics & skill rating bars</li>
+                            <li>Missing action verbs & quantifiable impact</li>
+                            <li>Wrong country margin/EEO format</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-950/30 border border-emerald-600/50 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-300">✅ DPD AI Resume (Shortlisted)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-slate-950 font-black text-[11px]">96% ATS</span>
+                        </div>
+                        <p class="text-slate-100">"• Spearheaded automated KPI reporting across 12 regional teams, cutting turnaround time by 38%."</p>
+                        <ul class="text-[11px] text-emerald-300 space-y-1 list-disc list-inside">
+                            <li>100% pure-text Workday, Taleo & Greenhouse layout</li>
+                            <li>Country-matched rules (India, USA, UK, Dubai)</li>
+                            <li>Ready in under 3 minutes as clean PDF & Word</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Featured ATS-Approved Templates Gallery (1-Click Launch) -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-[#DFB76C]">11 Recruiter-Tested Designs</span>
+                        <h2 class="text-lg sm:text-2xl font-black text-white mt-0.5">Pick Any 100% ATS-Approved Template</h2>
+                    </div>
+                    <button type="button" onclick="enterResumeBuilderStudio()" class="text-xs font-bold text-[#DFB76C] hover:underline cursor-pointer text-left">Browse All 11 in Studio ➔</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">🏛️ 1. Ivy League</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-red-900/60 text-red-200 font-bold">USA / Finance</span></div>
+                            <p class="text-[11px] text-slate-400">Classic serif hierarchy trusted by US corporate & Fortune 500 recruiters.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(1)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use Ivy League ➔</button>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">🚀 2. Modern Tech</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-900/60 text-blue-200 font-bold">Tech / Product</span></div>
+                            <p class="text-[11px] text-slate-400">Clean Silicon Valley accent bars engineered for IT, SaaS & engineering.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(2)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use Modern Tech ➔</button>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">🇮🇳 5. India Corporate</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-900/60 text-amber-200 font-bold">Naukri / India</span></div>
+                            <p class="text-[11px] text-slate-400">Includes notice period, degree focus & optional declaration block.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(5)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use India Corporate ➔</button>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">⚖️ 9. Classic Slate Bar</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">NEW • Executive</span></div>
+                            <p class="text-[11px] text-slate-400">Shaded full-width section bars & centered serif typography for senior roles.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(9)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use Classic Slate Bar ➔</button>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">📐 10. Chrono Matrix</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-700 text-neutral-200 font-bold">NEW • Harvard SWE</span></div>
+                            <p class="text-[11px] text-slate-400">Left-date chronological grid & 2-column skills matrix for crisp 1-page fit.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(10)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use Chrono Matrix ➔</button>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#183124] hover:border-[#DFB76C]/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all">
+                        <div>
+                            <div class="flex items-center justify-between mb-1"><span class="font-black text-white">💎 11. Azure Crisp</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-900/70 text-sky-200 font-bold">NEW • 3-Col Grid</span></div>
+                            <p class="text-[11px] text-slate-400">Split header, crisp azure dividers & 3-column Areas of Expertise grid.</p>
+                        </div>
+                        <button type="button" onclick="launchStudioWithTemplate(11)" class="w-full py-2 rounded-lg bg-[#112219] hover:bg-[#DFB76C] hover:text-[#070D09] text-[#DFB76C] font-bold transition-colors cursor-pointer">Use Azure Crisp ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Transparent Pricing & SEO Overview -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="bg-[#0A140E] border border-[#183124] rounded-2xl p-4">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Build &amp; Audit</span>
+                        <div class="text-2xl font-black text-white mt-1">₹0 <span class="text-xs font-normal text-slate-400">Free Forever</span></div>
+                        <p class="text-[11px] text-slate-400 mt-2">Build across all 11 templates, check ATS score, 1 Free AI rewrite &amp; preview PDF.</p>
+                    </div>
+                    <div class="bg-[#0A140E] border border-[#DFB76C]/60 rounded-2xl p-4">
+                        <span class="text-[10px] font-bold uppercase text-[#DFB76C]">Weekly Access Pass</span>
+                        <div class="text-2xl font-black text-[#DFB76C] mt-1">₹39 <span class="text-xs font-normal text-slate-400">/ 7 Days</span></div>
+                        <p class="text-[11px] text-slate-300 mt-2">Unlimited clean PDF &amp; Word (.doc) downloads + unlimited AI bullet optimizations.</p>
+                    </div>
+                    <div class="bg-[#0A140E] border border-emerald-500/60 rounded-2xl p-4">
+                        <span class="text-[10px] font-bold uppercase text-emerald-400">Monthly Unlimited</span>
+                        <div class="text-2xl font-black text-emerald-400 mt-1">₹99 <span class="text-xs font-normal text-slate-400">/ 30 Days</span></div>
+                        <p class="text-[11px] text-slate-300 mt-2">Full 30-day job hunt access, AI Cover Letters &amp; all 4 global ATS country packs.</p>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-[#183124] text-[11px] text-[#8FA897] leading-relaxed">
+                    <strong class="text-slate-200">Built for Global Job Seekers:</strong> Whether you are applying in Bengaluru/Mumbai on Naukri &amp; LinkedIn, targeting US 1-Page ATS roles on Workday &amp; Greenhouse, submitting a British Executive CV in London, or preparing a Gulf-compliant Dubai Dossier, DPD AI Resume structures every line for 100% automated readability and executive polish.
+                </div>
             </div>
         </div>
     </div>
@@ -1308,6 +1452,37 @@
             <div class="mt-6 pt-4 border-t border-slate-700 flex items-center justify-between flex-wrap gap-3">
                 <p class="text-xs text-slate-500 italic">Last updated: October 2026 &nbsp;•&nbsp; DPD AI Resume by Dipangshu Mukherjee</p>
                 <button type="button" onclick="closePrivacyPolicyModal()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2 rounded-lg transition-colors">Got it, Close ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: GEMINI AI API KEY CONFIGURATION -->
+    <div id="geminiApiKeyModalGate" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[90] no-print">
+        <div class="bg-slate-800 border border-slate-700 max-w-md w-full rounded-2xl p-6 shadow-2xl relative">
+            <button type="button" onclick="closeGeminiApiKeyModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none" title="Close">✕</button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 bg-blue-600/20 text-blue-400 rounded-full flex items-center justify-center mx-auto text-xl mb-3">🔑</div>
+                <h3 class="text-lg font-black text-slate-100">Google Gemini AI Setup</h3>
+                <p class="text-xs text-slate-400 mt-1">Configure your free Google AI Studio key for 100% automated AI resume parsing.</p>
+            </div>
+            <div class="space-y-4 text-xs">
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/70 text-slate-300 space-y-1.5 leading-relaxed">
+                    <p class="font-bold text-slate-200">💡 Two ways to activate AI extraction:</p>
+                    <ol class="list-decimal pl-4 space-y-1 text-slate-400">
+                        <li><b>In Vercel (Recommended):</b> Add <code class="text-emerald-400 font-mono">GEMINI_API_KEY</code> under <i>Project Settings &rarr; Environment Variables</i> and redeploy.</li>
+                        <li><b>Direct in Browser:</b> Paste your key below to save it locally in your browser immediately.</li>
+                    </ol>
+                    <p class="pt-1 text-[11px] text-slate-400">Get a 100% free Gemini API key at: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-400 underline font-semibold">aistudio.google.com</a></p>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Your Gemini API Key (starts with AIzaSy...)</label>
+                    <input id="customGeminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-600 focus:border-blue-500 rounded-lg px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none font-mono">
+                </div>
+                <div id="geminiKeyStatusFeedback" class="hidden text-xs py-2 px-3 rounded-lg"></div>
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button type="button" onclick="saveGeminiApiKey()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow">Save Key ✓</button>
+                    <button type="button" onclick="removeGeminiApiKey()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-2.5 px-3 rounded-lg text-xs">Clear Key</button>
+                </div>
             </div>
         </div>
     </div>
@@ -6590,5 +6765,205 @@ window.onload = async function() {
     }
 };
 </script>
+
+    <!-- ======================================================== -->
+    <!-- GROWTH, AD PIXELS (META / LINKEDIN / GA4 / CLARITY)      -->
+    <!-- & NON-INTRUSIVE CONVERSION SUITE (PAYMENT UNTOUCHED)     -->
+    <!-- ======================================================== -->
+    <script id="dpdGrowthSuite">
+    (function() {
+        // PASTE YOUR LIVE TRACKING IDs BELOW BEFORE DEPLOYING TO VERIFY ADS & BEHAVIOR
+        window.DPD_TRACKING_CONFIG = {
+            metaPixelId: "",        // e.g. "123456789012345" (Meta / Facebook Ads)
+            linkedInPartnerId: "",  // e.g. "6543210" (LinkedIn Insight Tag)
+            ga4MeasurementId: "",   // e.g. "G-XXXXXXXXXX" (Google Analytics 4)
+            clarityProjectId: ""    // e.g. "abc123xyz" (Microsoft Clarity Free AI Heatmaps)
+        };
+
+        function getTrackId(cfgKey, lsKey) {
+            try { return (window.DPD_TRACKING_CONFIG[cfgKey] || localStorage.getItem(lsKey) || '').trim(); } catch(e) { return ''; }
+        }
+
+        function dpdInitGrowthTrackers() {
+            const metaId = getTrackId('metaPixelId', 'dpd_meta_pixel_id');
+            const liId = getTrackId('linkedInPartnerId', 'dpd_linkedin_id');
+            const gaId = getTrackId('ga4MeasurementId', 'dpd_ga4_id');
+            const clarityId = getTrackId('clarityProjectId', 'dpd_clarity_id');
+
+            // 1. Meta (Facebook) Pixel
+            if (metaId && !window.fbq) {
+                !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+                n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+                document,'script','https://connect.facebook.net/en_US/fbevents.js');
+                window.fbq('init', metaId);
+                window.fbq('track', 'PageView');
+            }
+
+            // 2. Microsoft Clarity (Free AI Session Replay & Heatmaps)
+            if (clarityId && !window.clarity) {
+                (function(c,l,a,r,i,t,y){
+                    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                })(window, document, "clarity", "script", clarityId);
+            }
+
+            // 3. Google Analytics 4
+            if (gaId && !window.gtag) {
+                const s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+                document.head.appendChild(s);
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function(){ window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                window.gtag('config', gaId);
+            }
+
+            // 4. LinkedIn Insight Tag
+            if (liId && !window._linkedin_data_partner_ids) {
+                window._linkedin_data_partner_ids = [liId];
+                (function(l) {
+                    if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b]);}; window.lintrk.q=[];}
+                    var s = document.getElementsByTagName("script")[0];
+                    var b = document.createElement("script");
+                    b.type = "text/javascript"; b.async = true;
+                    b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+                    s.parentNode.insertBefore(b, s);
+                })(window.lintrk);
+            }
+        }
+
+        window.dpdTrackGrowthEvent = function(eventName, params) {
+            const data = params || {};
+            try { if (typeof window.fbq === 'function') window.fbq('track', eventName, data); } catch(e) {}
+            try { if (typeof window.gtag === 'function') window.gtag('event', eventName, data); } catch(e) {}
+            try { if (typeof window.clarity === 'function') window.clarity('set', 'last_event', eventName); } catch(e) {}
+        };
+
+        window.submitInlineCoverLead = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const contactEl = document.getElementById('coverLeadContact');
+            const roleEl = document.getElementById('coverLeadRole');
+            const btn = document.getElementById('btnCoverLeadSubmit');
+            const msg = document.getElementById('coverLeadSuccessMsg');
+
+            const contact = (contactEl?.value || '').trim();
+            if (!contact) return;
+            const role = (roleEl?.value || '').trim() || 'Job Seeker';
+
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ Saving...'; }
+
+            // Pre-fill matching Resume Form field seamlessly so user never types twice
+            try {
+                if (contact.includes('@')) {
+                    const fe = document.getElementById('formEmail');
+                    if (fe && !fe.value) fe.value = contact;
+                    if (typeof engineState !== 'undefined' && engineState.personal) engineState.personal.email = contact;
+                } else {
+                    const fm = document.getElementById('formMobile');
+                    if (fm && !fm.value) fm.value = contact;
+                    if (typeof engineState !== 'undefined' && engineState.personal) engineState.personal.mobile = contact;
+                }
+                if (role !== 'Job Seeker') {
+                    const ft = document.getElementById('formTitle');
+                    if (ft && !ft.value) ft.value = role;
+                    if (typeof engineState !== 'undefined' && engineState.personal) engineState.personal.title = role;
+                }
+                if (typeof runMasterManualSyncAndGenerate === 'function') runMasterManualSyncAndGenerate();
+            } catch(err) {}
+
+            // Save to local leads store + transmit to /api/lead-capture
+            try {
+                const leads = JSON.parse(localStorage.getItem('dpd_leads') || '[]');
+                leads.push({ name: 'Cover Visitor', contact, role, score: 'Pending Check', date: new Date().toLocaleString() });
+                localStorage.setItem('dpd_leads', JSON.stringify(leads));
+                localStorage.setItem('dpd_lead_captured', 'true');
+            } catch(err) {}
+
+            try {
+                await fetch('/api/lead-capture', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ name: 'Cover Visitor', contact, role, score: 'Free ATS Kit Lead' })
+                });
+            } catch(err) {}
+
+            window.dpdTrackGrowthEvent('Lead', { content_name: 'cover_free_ats_kit', role: role });
+            if (msg) msg.classList.remove('hidden');
+            if (btn) { btn.innerText = 'Saved ✓'; btn.disabled = false; }
+        };
+
+        window.launchStudioWithTemplate = function(id) {
+            try {
+                if (typeof applyVisualTemplateFormat === 'function') applyVisualTemplateFormat(id);
+                if (typeof enterResumeBuilderStudio === 'function') enterResumeBuilderStudio();
+                window.dpdTrackGrowthEvent('CustomizeProduct', { template_id: id });
+            } catch(err) {}
+        };
+
+        // Non-intrusive funnel event delegation (keeps Payment Code 100% untouched)
+        document.addEventListener('click', function(e) {
+            const target = e.target && e.target.closest ? e.target.closest('button') : null;
+            if (!target) return;
+
+            if (target.id === 'modalProceedPayBtn') {
+                const price = parseInt(document.getElementById('targetSelectedPrice')?.innerText || '39', 10) || 39;
+                window.dpdTrackGrowthEvent('InitiateCheckout', { currency: 'INR', value: price });
+            } else if (target.id === 'btnLaunchResumeStudio') {
+                window.dpdTrackGrowthEvent('ViewContent', { content_name: 'resume_studio' });
+                // Prompt gentle Lead Capture once inside Studio after 45s if user hasn't left contact yet
+                if (!window._dpdStudioLeadTimer && !localStorage.getItem('dpd_lead_captured') && !sessionStorage.getItem('dpd_lead_prompted')) {
+                    window._dpdStudioLeadTimer = setTimeout(function() {
+                        try {
+                            if (
+                                !localStorage.getItem('dpd_lead_captured') &&
+                                !sessionStorage.getItem('dpd_lead_prompted') &&
+                                !(typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass()) &&
+                                document.getElementById('subscriptionModalGate')?.classList.contains('hidden')
+                            ) {
+                                sessionStorage.setItem('dpd_lead_prompted', '1');
+                                if (typeof openLeadCaptureModal === 'function') openLeadCaptureModal();
+                            }
+                        } catch(err) {}
+                    }, 45000);
+                }
+            }
+        });
+
+        // Wrap closeLeadCaptureModal cleanly to track dismissal so we never nag twice
+        if (typeof window.closeLeadCaptureModal === 'function') {
+            const _origCloseLead = window.closeLeadCaptureModal;
+            window.closeLeadCaptureModal = function() {
+                try { sessionStorage.setItem('dpd_lead_prompted', '1'); } catch(e) {}
+                return _origCloseLead.apply(this, arguments);
+            };
+        }
+
+        // Track confirmed Purchase event once per active pass token without touching payment code
+        window.addEventListener('load', function() {
+            dpdInitGrowthTrackers();
+            setTimeout(function() {
+                try {
+                    if (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass()) {
+                        const tok = localStorage.getItem('dpd_pass_token') || '';
+                        const plan = localStorage.getItem('dpd_pass_plan') || '39';
+                        const trackKey = 'dpd_pur_tracked_' + tok.slice(0, 18);
+                        if (tok && plan !== 'vip' && !localStorage.getItem(trackKey)) {
+                            localStorage.setItem(trackKey, '1');
+                            window.dpdTrackGrowthEvent('Purchase', {
+                                currency: 'INR',
+                                value: (plan === '99' || plan === '59') ? 99 : 39
+                            });
+                        }
+                    }
+                } catch(e) {}
+            }, 1500);
+        });
+    })();
+    </script>
+
 </body>
 </html>
