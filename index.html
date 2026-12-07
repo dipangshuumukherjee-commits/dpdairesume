@@ -725,8 +725,11 @@
                     </button>
                 </form>
                 <div id="coverLeadSuccessMsg" class="hidden mt-2.5 text-xs text-emerald-300 font-semibold bg-emerald-950/60 border border-emerald-700/60 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                    <span>✅ Saved! Your ATS Checklist & workspace link are ready.</span>
-                    <button type="button" onclick="enterResumeBuilderStudio()" class="underline text-[#DFB76C] font-black cursor-pointer">Open Studio Now ➔</button>
+                    <span>✅ Saved! Your ATS Checklist is unlocked.</span>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openFreeAtsKitModal()" class="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer">📥 View / Download Free Kit</button>
+                        <button type="button" onclick="enterResumeBuilderStudio()" class="underline text-[#DFB76C] font-black cursor-pointer">Open Studio ➔</button>
+                    </div>
                 </div>
             </div>
 
@@ -1162,6 +1165,11 @@
                     <button type="button" onclick="openCoverLetterGeneratorModal()" class="w-full bg-gradient-to-r from-teal-700 to-cyan-700 hover:from-teal-600 hover:to-cyan-600 text-white font-bold py-2 px-4 rounded text-xs transition-all shadow flex items-center justify-center gap-2">
                         <span>✉️ Generate Matching AI Cover Letter</span>
                     </button>
+                    <!-- FEATURE E: SUBSCRIPTION-ONLY INTERVIEW PREP AUTO-TRACK Q&A -->
+                    <button id="btnOpenInterviewPrep" type="button" onclick="openInterviewPrepStudio()" class="w-full bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-2.5 px-4 rounded text-xs transition-all shadow flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎯 AI Interview Prep Q&amp;A (Auto-Track)</span>
+                        <span id="interviewPrepLockBadge" class="text-[9px] bg-slate-950/85 text-amber-300 px-1.5 py-0.5 rounded font-extrabold">🔒 SUBSCRIBERS</span>
+                    </button>
                 </div>
 
                 <!-- FEATURE B: 1-CLICK "ADD MISSING SKILL TO RESUME" CHIPS BANNER -->
@@ -1557,6 +1565,39 @@
         </div>
     </div>
 
+    <!-- MODAL 1B: 100% FREE ATS RESUME CHECKLIST KIT MODAL -->
+    <div id="dpdFreeAtsKitModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-[95] no-print">
+        <div class="bg-[#0A140E] border border-[#DFB76C]/50 max-w-lg w-full rounded-2xl p-6 shadow-2xl relative text-slate-100 max-h-[90vh] flex flex-col">
+            <button type="button" onclick="closeFreeAtsKitModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+            <div class="text-center mb-4">
+                <div class="w-11 h-11 bg-[#DFB76C]/15 border border-[#DFB76C]/40 text-[#DFB76C] rounded-full flex items-center justify-center mx-auto text-xl mb-2">🎁</div>
+                <h3 class="text-base sm:text-lg font-black text-white">Your Free 100% ATS Passing Checklist</h3>
+                <p class="text-[11px] text-[#8FA897] mt-0.5">Use these 8 rules to beat Workday, Taleo, Naukri &amp; LinkedIn filters</p>
+            </div>
+            <div class="overflow-y-auto custom-scroll space-y-2.5 pr-1 text-xs flex-1">
+                <div class="bg-[#112219] border border-[#183124] rounded-xl p-3">
+                    <b class="text-[#DFB76C]">1. Zero Progress Bars or Icons:</b> ATS bots skip visual skill bars. Always list tools as clean text (already enforced across all 11 DPD templates).
+                </div>
+                <div class="bg-[#112219] border border-[#183124] rounded-xl p-3">
+                    <b class="text-[#DFB76C]">2. Power Action Verbs + Numbers:</b> Replace weak lines (<i>"Handled reports"</i>) with metrics (<i>"Automated KPI reporting across 12 teams, cutting TAT by 38%"</i>).
+                </div>
+                <div class="bg-[#112219] border border-[#183124] rounded-xl p-3">
+                    <b class="text-[#DFB76C]">3. Match JD Exact Keywords:</b> Mirror exact software, certification, and methodology keywords from the target Job Description.
+                </div>
+                <div class="bg-[#112219] border border-[#183124] rounded-xl p-3">
+                    <b class="text-[#DFB76C]">4. Follow Country Compliance:</b> Hide photos &amp; personal details for <b>USA &amp; UK</b>; include visa/license for <b>Dubai</b>; notice/degree details for <b>India</b>.
+                </div>
+                <div class="bg-[#112219] border border-[#183124] rounded-xl p-3">
+                    <b class="text-[#DFB76C]">5. Clean Print Export:</b> Uncheck browser <i>Headers &amp; Footers</i> and set <i>Margins: None</i> when saving clean PDFs.
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-4 mt-3 border-t border-[#183124]">
+                <button type="button" onclick="downloadFreeAtsChecklistTxt()" class="py-2.5 px-4 rounded-xl bg-[#112219] hover:bg-[#183124] border border-[#DFB76C]/40 text-[#DFB76C] font-bold text-xs cursor-pointer">📥 Download Checklist (.txt)</button>
+                <button type="button" onclick="closeFreeAtsKitModal(); if(typeof enterResumeBuilderStudio==='function') enterResumeBuilderStudio();" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#DFB76C] to-[#C5A059] text-[#070D09] font-black text-xs cursor-pointer">⚡ Build My ATS Resume Now ➔</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL 2: 1-CLICK AI COVER LETTER GENERATOR (HIGH VALUE FEATURE) -->
     <div id="coverLetterModalGate" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50 no-print">
         <div class="bg-slate-800 border border-slate-700 max-w-2xl w-full rounded-2xl p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
@@ -1606,6 +1647,79 @@
                 <button type="button" onclick="closeCoverLetterModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 py-2.5 px-3 rounded-lg border border-slate-700">
                     <span>Close</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2B: SUBSCRIPTION-ONLY INTERVIEW PREPARATION STUDIO (AUTO-TRACK Q&A) -->
+    <div id="dpdInterviewPrepModal" data-clarity-mask="true" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-[65] no-print">
+        <div class="bg-[#0A140E] border border-[#DFB76C]/50 max-w-4xl w-full rounded-2xl p-5 sm:p-6 shadow-2xl relative max-h-[92vh] flex flex-col text-slate-100">
+            <button type="button" onclick="closeInterviewPrepModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg leading-none cursor-pointer" title="Close">✕</button>
+
+            <!-- Header & Auto-Track Progress Gauge -->
+            <div class="mb-3 pr-8">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xl">🎯</span>
+                    <h3 class="text-base sm:text-lg font-black text-white">AI Interview Preparation &amp; Auto-Track Q&amp;A</h3>
+                    <span class="text-[10px] bg-emerald-900/70 border border-emerald-500/50 text-emerald-300 font-extrabold px-2 py-0.5 rounded-full">👑 SUBSCRIBER EXCLUSIVE</span>
+                </div>
+                <p class="text-[11px] text-[#8FA897] mt-0.5">Tailored recruiter &amp; technical questions generated directly from your resume, <strong id="interviewRoleSummary" class="text-[#DFB76C]">Target Role</strong>, and industry.</p>
+            </div>
+
+            <!-- Controls Row: Industry, Round Focus, Regenerate -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-[#112219] border border-[#183124] rounded-xl p-3 mb-3 text-xs">
+                <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-bold text-[#8FA897] uppercase mb-1">Detected Industry</label>
+                    <select id="interviewIndustrySelect" class="w-full bg-[#070D09] border border-[#234433] rounded-lg px-2.5 py-2 text-xs text-slate-100 outline-none focus:border-[#DFB76C]">
+                        <option value="Software & IT Engineering">Software &amp; IT Engineering</option>
+                        <option value="Data Analytics, BI & AI">Data Analytics, BI &amp; AI</option>
+                        <option value="Finance, Accounting & Banking">Finance, Accounting &amp; Banking</option>
+                        <option value="Sales, Marketing & Growth">Sales, Marketing &amp; Growth</option>
+                        <option value="Operations, Supply Chain & Logistics">Operations, Supply Chain &amp; Logistics</option>
+                        <option value="Human Resources & Recruitment">Human Resources &amp; Recruitment</option>
+                        <option value="Healthcare & Clinical Services">Healthcare &amp; Clinical Services</option>
+                        <option value="Management & General Corporate">Management &amp; General Corporate</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-bold text-[#8FA897] uppercase mb-1">Interview Focus</label>
+                    <select id="interviewRoundSelect" class="w-full bg-[#070D09] border border-[#234433] rounded-lg px-2.5 py-2 text-xs text-slate-100 outline-none focus:border-[#DFB76C]">
+                        <option value="All Rounds (HR + Technical + Resume)">All Rounds (Mixed)</option>
+                        <option value="Resume & Project Deep-Dive">Resume &amp; Project Deep-Dive</option>
+                        <option value="Technical & Role-Specific">Technical &amp; Role-Specific</option>
+                        <option value="HR, Leadership & Behavioral (STAR)">HR &amp; Behavioral (STAR)</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-4 flex items-end">
+                    <button type="button" id="btnGenerateInterviewQA" onclick="generateSubscriptionInterviewQA(true)" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#DFB76C] to-[#C5A059] hover:from-[#E5C27D] hover:to-[#D1AC66] text-[#070D09] font-black text-xs shadow cursor-pointer">
+                        ⚡ Generate / Refresh Q&amp;A
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Auto-Track Readiness Bar -->
+            <div class="bg-[#070D09] border border-[#183124] rounded-xl p-3 mb-3">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-bold text-slate-200">Auto-Track Preparation Progress</span>
+                    <span id="interviewTrackerLabel" class="font-black text-[#DFB76C]">0 / 0 Practiced (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#112219] rounded-full overflow-hidden border border-[#183124]">
+                    <div id="interviewTrackerBar" class="h-full bg-gradient-to-r from-emerald-500 to-[#DFB76C] transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Scrollable Q&A Cards List -->
+            <div id="interviewQaListContainer" class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-1 mb-3">
+                <div class="text-center text-xs text-slate-400 py-8">Click "⚡ Generate / Refresh Q&amp;A" to prepare tailored interview questions from your resume.</div>
+            </div>
+
+            <!-- Footer Export & Close Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#183124] text-xs">
+                <span class="text-[11px] text-[#8FA897]">💾 Your practice progress &amp; custom answers auto-save locally.</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadInterviewPrepSheet()" class="bg-[#112219] hover:bg-[#183124] border border-[#DFB76C]/40 text-[#DFB76C] font-bold py-2 px-3.5 rounded-lg cursor-pointer">📥 Download Q&amp;A Sheet (.txt)</button>
+                    <button type="button" onclick="closeInterviewPrepModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-4 rounded-lg border border-slate-600 cursor-pointer">Close</button>
+                </div>
             </div>
         </div>
     </div>
@@ -6894,6 +7008,42 @@ window.onload = async function() {
             window.dpdTrackGrowthEvent('Lead', { content_name: 'cover_free_ats_kit', role: role });
             if (msg) msg.classList.remove('hidden');
             if (btn) { btn.innerText = 'Saved ✓'; btn.disabled = false; }
+            if (typeof window.openFreeAtsKitModal === 'function') window.openFreeAtsKitModal();
+        };
+
+        window.openFreeAtsKitModal = function() {
+            document.getElementById('dpdFreeAtsKitModal')?.classList.remove('hidden');
+        };
+        window.closeFreeAtsKitModal = function() {
+            document.getElementById('dpdFreeAtsKitModal')?.classList.add('hidden');
+        };
+        window.downloadFreeAtsChecklistTxt = function() {
+            const guide = [
+                'DPD AI RESUME STUDIO — 100% ATS PASSING CHECKLIST',
+                'Official Studio: https://dpdai-resume.vercel.app',
+                'User Manual: https://dpdai-resume.vercel.app/manual.html',
+                '',
+                '1. NO GRAPHIC SKILL BARS OR ICONS: ATS bots cannot parse slider bars or custom icons.',
+                '2. USE STRONG ACTION VERBS + NUMBERS: Spearheaded, Automated, Engineered, Accelerated (add %, $, hours saved).',
+                '3. MIRROR JOB DESCRIPTION KEYWORDS: Match at least 75%+ of core hard skills and tools.',
+                '4. COUNTRY RULES:',
+                '   - USA (Letter): Strictly 1 page, NO photo, NO age/marital/gender details.',
+                '   - UK (A4 CV): British spelling (optimised, specialised), no photo.',
+                '   - India (A4): Notice period, degree years, optional declaration.',
+                '   - Dubai/UAE (A4): Visa status, driving license, languages & formal photo allowed.',
+                '5. CLEAN PDF PRINT SETTINGS: Margins = None, Uncheck Headers and Footers.',
+                '',
+                'Ready to auto-build? Visit https://dpdai-resume.vercel.app'
+            ].join('\n');
+            const blob = new Blob([guide], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'DPD_100_ATS_Resume_Checklist.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         };
 
         window.launchStudioWithTemplate = function(id) {
@@ -6972,6 +7122,341 @@ window.onload = async function() {
                     }
                 } catch(e) {}
             }, 1500);
+        });
+    })();
+    </script>
+
+    <!-- ======================================================== -->
+    <!-- SUBSCRIPTION-ONLY INTERVIEW PREP AUTO-TRACK Q&A SUITE     -->
+    <!-- (Isolated module: leaves all existing features untouched) -->
+    <!-- ======================================================== -->
+    <script id="dpdInterviewPrepSuite">
+    (function() {
+        const TRACKER_STORAGE_KEY = 'dpd_interview_tracker_v1';
+
+        function syncInterviewBadgeUI() {
+            const badge = document.getElementById('interviewPrepLockBadge');
+            if (!badge) return;
+            const active = (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass());
+            if (active) {
+                badge.innerText = 'UNLOCKED ✓';
+                badge.className = 'text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-500/50 px-1.5 py-0.5 rounded font-extrabold';
+            } else {
+                badge.innerText = '🔒 SUBSCRIBERS';
+                badge.className = 'text-[9px] bg-slate-950/85 text-amber-300 px-1.5 py-0.5 rounded font-extrabold';
+            }
+        }
+
+        window.syncInterviewBadgeUI = syncInterviewBadgeUI;
+        // Safely decorate renderSubscriptionStatusIndicator without modifying it
+        if (typeof renderSubscriptionStatusIndicator === 'function') {
+            const _origRenderSub = renderSubscriptionStatusIndicator;
+            renderSubscriptionStatusIndicator = function() {
+                const res = _origRenderSub.apply(this, arguments);
+                try { syncInterviewBadgeUI(); } catch(e) {}
+                return res;
+            };
+        }
+        window.addEventListener('load', function() { try { syncInterviewBadgeUI(); } catch(e) {} });
+
+        function detectIndustryFromResume(title, skillsText, jdText) {
+            const blob = `${title} ${skillsText} ${jdText}`.toLowerCase();
+            if (/\b(sql|power bi|tableau|excel|data analyst|data scientist|analytics|machine learning|pandas|bi|statistics)\b/.test(blob)) return 'Data Analytics, BI & AI';
+            if (/\b(react|node|python|java|javascript|typescript|aws|docker|kubernetes|software|backend|frontend|devops|developer|engineer)\b/.test(blob)) return 'Software & IT Engineering';
+            if (/\b(account|finance|audit|gst|tax|tally|banking|investment|chartered|financial|fp&a)\b/.test(blob)) return 'Finance, Accounting & Banking';
+            if (/\b(sales|marketing|seo|crm|b2b|revenue|lead generation|growth|digital marketing|brand)\b/.test(blob)) return 'Sales, Marketing & Growth';
+            if (/\b(supply chain|logistics|inventory|procurement|warehouse|operations|vendor|erp|sap)\b/.test(blob)) return 'Operations, Supply Chain & Logistics';
+            if (/\b(hr|human resources|recruit|talent|payroll|onboarding|employee relations)\b/.test(blob)) return 'Human Resources & Recruitment';
+            if (/\b(nurse|clinical|medical|hospital|patient|pharma|healthcare)\b/.test(blob)) return 'Healthcare & Clinical Services';
+            return 'Management & General Corporate';
+        }
+
+        function loadTrackerState() {
+            try { return JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || '{}') || {}; } catch(e) { return {}; }
+        }
+        function saveTrackerState(state) {
+            try { localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+        }
+
+        window.openInterviewPrepStudio = async function() {
+            // Strictly require active paid pass (Weekly ₹39, Monthly ₹99, or Owner VIP)
+            const hasLocalPass = (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass());
+            if (!hasLocalPass) {
+                if (typeof displaySubscriptionGateway === 'function') {
+                    displaySubscriptionGateway('pdf', '🎯 Unlock AI Interview Prep Q&A! Tailored recruiter questions, STAR answers & auto-track progress built from your resume are unlocked exclusively for Weekly (₹39) & Monthly (₹99) pass holders.');
+                }
+                return;
+            }
+
+            // Verify server HMAC signature once per session on live HTTP/HTTPS hosts
+            let curTok = '';
+            try { curTok = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
+            if (window.location.protocol.startsWith('http') && curTok && window._dpdServerTokenVerified !== curTok) {
+                try {
+                    const vRes = await fetch('/api/verify-payment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'verify_token', token: curTok })
+                    });
+                    const vData = vRes.ok ? await vRes.json() : null;
+                    if (vData && typeof vData.valid === 'boolean') {
+                        if (vData.valid) {
+                            window._dpdServerTokenVerified = curTok;
+                        } else {
+                            if (typeof clearPersistentPass === 'function') clearPersistentPass();
+                            if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
+                            if (typeof displaySubscriptionGateway === 'function') displaySubscriptionGateway('pdf', '⚠️ Session invalid or expired. Unlock ₹39/₹99 Pass to access Interview Prep.');
+                            return;
+                        }
+                    }
+                } catch(e) {}
+            }
+
+            const role = (document.getElementById('formTitle')?.value || engineState?.personal?.title || 'Target Role').trim();
+            const skills = (document.getElementById('formSkillsList')?.value || (engineState?.skills || []).join(', ')).trim();
+            const jd = (document.getElementById('jobDescriptionTarget')?.value || '').trim();
+
+            const roleEl = document.getElementById('interviewRoleSummary');
+            if (roleEl) roleEl.innerText = role;
+
+            const indSelect = document.getElementById('interviewIndustrySelect');
+            if (indSelect && !indSelect.dataset.userPicked) {
+                indSelect.value = detectIndustryFromResume(role, skills, jd);
+            }
+
+            document.getElementById('dpdInterviewPrepModal')?.classList.remove('hidden');
+
+            const stored = loadTrackerState();
+            if (Array.isArray(stored.items) && stored.items.length > 0 && stored.role === role) {
+                renderInterviewQaCards(stored);
+            } else {
+                await window.generateSubscriptionInterviewQA(false);
+            }
+        };
+
+        window.closeInterviewPrepModal = function() {
+            document.getElementById('dpdInterviewPrepModal')?.classList.add('hidden');
+        };
+
+        function buildSmartFallbackQA(role, industry, focus, skillsList, expList, projList) {
+            const topSkill1 = skillsList[0] || 'Core Domain Tools';
+            const topSkill2 = skillsList[1] || 'Process Optimization';
+            const topSkill3 = skillsList[2] || 'Stakeholder Reporting';
+            const latestExp = (expList && expList.find(e => e && (e.role || e.company))) || { role: role, company: 'your previous organization' };
+            const latestProj = (projList && projList.find(p => p && p.title)) || { title: 'a key operational/technical initiative', tools: topSkill1 };
+
+            return [
+                {
+                    id: 'q1',
+                    category: 'Resume Deep-Dive',
+                    question: `Walk me through your experience as ${latestExp.role || role} at ${latestExp.company || 'your organization'} — what was your biggest measurable achievement?`,
+                    whyAsked: 'Tests ownership, clarity of communication, and whether your resume metrics are genuine.',
+                    modelAnswer: `Situation/Task: While working at ${latestExp.company || 'our team'} as ${latestExp.role || role}, we needed faster turnaround and higher accuracy.\nAction: I leveraged ${topSkill1} and ${topSkill2} to streamline core workflows and remove manual bottlenecks.\nResult: Improved execution efficiency measurably while maintaining 100% quality compliance.`
+                },
+                {
+                    id: 'q2',
+                    category: 'Technical & Role-Specific',
+                    question: `For a ${role} role in ${industry}, how do you apply ${topSkill1} alongside ${topSkill2} in day-to-day execution?`,
+                    whyAsked: 'Checks hands-on tool depth rather than surface-level keyword stuffing.',
+                    modelAnswer: `Start by framing the business goal, then explain your workflow step-by-step using ${topSkill1} for primary analysis/execution and ${topSkill2} for validation, automation, or reporting. End with how you verify data quality and edge cases.`
+                },
+                {
+                    id: 'q3',
+                    category: 'Project Deep-Dive',
+                    question: `Tell me about "${latestProj.title}" (${latestProj.tools || topSkill1}) on your resume. What trade-offs or challenges did you solve?`,
+                    whyAsked: 'Separates candidates who built real systems from those who only assisted.',
+                    modelAnswer: `Explain the exact problem statement of ${latestProj.title}, why you chose ${latestProj.tools || topSkill1}, one unexpected bottleneck you hit mid-way, and the final measurable outcome.`
+                },
+                {
+                    id: 'q4',
+                    category: 'HR & Behavioral (STAR)',
+                    question: `Describe a high-pressure deadline in ${industry} where priorities changed suddenly. How did you handle stakeholders?`,
+                    whyAsked: 'Evaluates composure, prioritization, and cross-functional reliability.',
+                    modelAnswer: `Use STAR: Briefly state the sudden shift, explain how you triaged tasks by business impact, proactively updated stakeholders with realistic ETAs, and delivered the critical scope on time without sacrificing accuracy.`
+                },
+                {
+                    id: 'q5',
+                    category: 'Scenario & Problem Solving',
+                    question: `Suppose your ${topSkill3} process fails or shows conflicting numbers 2 hours before an executive review. What are your first 3 steps?`,
+                    whyAsked: 'Tests troubleshooting discipline under real job pressure.',
+                    modelAnswer: `1) Isolate root cause and validate upstream inputs quickly. 2) Apply a clean verification check or fallback dataset so leadership is not blocked. 3) Document the anomaly and implement a permanent safeguard afterward.`
+                },
+                {
+                    id: 'q6',
+                    category: 'Role Alignment & Closing',
+                    question: `Why are you targeting this ${role} opportunity in ${industry}, and what value will you bring in your first 90 days?`,
+                    whyAsked: 'Checks long-term intent and immediate 30-60-90 day ROI readiness.',
+                    modelAnswer: `Days 1–30: Audit existing tools (${topSkill1}, ${topSkill2}) and stakeholder workflows. Days 31–60: Automate one recurring bottleneck. Days 61–90: Scale measurable KPIs tailored to ${industry} targets.`
+                }
+            ];
+        }
+
+        window.generateSubscriptionInterviewQA = async function(forceRefresh) {
+            if (!(typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass())) {
+                return window.openInterviewPrepStudio();
+            }
+
+            const btn = document.getElementById('btnGenerateInterviewQA');
+            const listEl = document.getElementById('interviewQaListContainer');
+            const role = (document.getElementById('formTitle')?.value || engineState?.personal?.title || 'Professional').trim();
+            const industry = document.getElementById('interviewIndustrySelect')?.value || 'General Corporate';
+            const focus = document.getElementById('interviewRoundSelect')?.value || 'All Rounds';
+            const skillsRaw = (document.getElementById('formSkillsList')?.value || '').trim();
+            const skillsList = (skillsRaw ? skillsRaw.split(',') : (engineState?.skills || [])).map(s => s.trim()).filter(Boolean);
+            const jd = (document.getElementById('jobDescriptionTarget')?.value || '').trim();
+            const expSummary = (engineState?.experience || []).filter(e => e && (e.company || e.role)).slice(0, 3).map(e => `${e.role} at ${e.company}: ${(e.duties || '').slice(0, 220)}`).join('\n');
+            const projSummary = (engineState?.projects || []).filter(p => p && p.title).slice(0, 2).map(p => `${p.title} [${p.tools || ''}]: ${(p.description || '').slice(0, 180)}`).join('\n');
+
+            if (btn) { btn.innerText = '⏳ Generating Tailored Q&A...'; btn.disabled = true; }
+            if (listEl) listEl.innerHTML = '<div class="text-center text-xs text-amber-300 py-8 font-bold">🤖 Synthesizing personalized recruiter Q&amp;A from your resume, designation &amp; industry...</div>';
+
+            let qaItems = null;
+            try {
+                const prompt = `Act as a senior hiring manager in ${industry}. Generate 6 realistic, high-impact interview Q&A items tailored to this candidate.\nTarget Designation: ${role}\nIndustry: ${industry}\nFocus: ${focus}\nSkills: ${skillsList.join(', ')}\nExperience:\n${expSummary}\nProjects:\n${projSummary}\nJob Description:\n${jd.slice(0, 900)}\n\nReturn ONLY a valid JSON array of objects with exact keys:\n[{"id":"q1","category":"Resume Deep-Dive","question":"...","whyAsked":"...","modelAnswer":"..."}]`;
+
+                const headers = (typeof getGeminiApiHeaders === 'function') ? getGeminiApiHeaders() : { 'Content-Type': 'application/json' };
+                const res = await fetch('/api/gemini', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const rawText = (typeof extractGeminiText === 'function') ? extractGeminiText(data) : (data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+                    const parsed = (typeof extractJsonFromText === 'function') ? extractJsonFromText(rawText) : JSON.parse(rawText);
+                    if (Array.isArray(parsed) && parsed.length >= 3) {
+                        qaItems = parsed.map((q, idx) => ({
+                            id: q.id || `q${idx + 1}`,
+                            category: q.category || focus,
+                            question: q.question || '',
+                            whyAsked: q.whyAsked || '',
+                            modelAnswer: q.modelAnswer || ''
+                        })).filter(q => q.question);
+                    }
+                }
+            } catch(err) {
+                console.warn('Gemini interview Q&A unavailable, using tailored local Q&A generator:', err);
+            }
+
+            if (!qaItems || !qaItems.length) {
+                qaItems = buildSmartFallbackQA(role, industry, focus, skillsList, engineState?.experience || [], engineState?.projects || []);
+            }
+
+            const prev = loadTrackerState();
+            const practicedMap = forceRefresh ? {} : (prev.practiced || {});
+            const notesMap = forceRefresh ? {} : (prev.notes || {});
+            const nextState = {
+                role,
+                industry,
+                focus,
+                items: qaItems,
+                practiced: practicedMap,
+                notes: notesMap,
+                updatedAt: Date.now()
+            };
+            saveTrackerState(nextState);
+            renderInterviewQaCards(nextState);
+
+            if (btn) { btn.innerText = '⚡ Generate / Refresh Q&A'; btn.disabled = false; }
+        };
+
+        function updateTrackerGauge(state) {
+            const total = (state.items || []).length;
+            const practicedCount = (state.items || []).filter(q => !!(state.practiced && state.practiced[q.id])).length;
+            const pct = total ? Math.round((practicedCount / total) * 100) : 0;
+            const lbl = document.getElementById('interviewTrackerLabel');
+            const bar = document.getElementById('interviewTrackerBar');
+            if (lbl) lbl.innerText = `${practicedCount} / ${total} Practiced (${pct}%)${pct === 100 && total > 0 ? ' • Ready 👑' : ''}`;
+            if (bar) bar.style.width = `${pct}%`;
+        }
+
+        function escLocal(s) {
+            return (typeof esc === 'function') ? esc(s) : String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function renderInterviewQaCards(state) {
+            const listEl = document.getElementById('interviewQaListContainer');
+            if (!listEl) return;
+            updateTrackerGauge(state);
+
+            listEl.innerHTML = (state.items || []).map((q, idx) => {
+                const isDone = !!(state.practiced && state.practiced[q.id]);
+                const savedNote = (state.notes && state.notes[q.id]) ? state.notes[q.id] : '';
+                return `
+                <div class="bg-[#112219] border ${isDone ? 'border-emerald-500/60' : 'border-[#183124]'} rounded-xl p-4 space-y-2.5 transition-all">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-[#070D09] border border-[#DFB76C]/40 text-[#DFB76C] text-[10px] font-black">Q${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${escLocal(q.category)}</span>
+                        </div>
+                        <button type="button" onclick="toggleInterviewQuestionPracticed('${escLocal(q.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition-all ${isDone ? 'bg-emerald-600 text-slate-950' : 'bg-[#070D09] border border-slate-600 text-slate-300 hover:border-[#DFB76C]'}">
+                            ${isDone ? '✅ Practiced' : '☑️ Mark Practiced'}
+                        </button>
+                    </div>
+                    <h4 class="text-xs sm:text-sm font-black text-white leading-snug">${escLocal(q.question)}</h4>
+                    ${q.whyAsked ? `<p class="text-[11px] text-amber-300/90"><b>💡 Why interviewers ask this:</b> ${escLocal(q.whyAsked)}</p>` : ''}
+                    <details class="bg-[#070D09]/80 border border-[#183124] rounded-lg p-2.5 text-xs">
+                        <summary class="cursor-pointer font-bold text-[#DFB76C] select-none">👁️ View Tailored Model Answer (STAR)</summary>
+                        <p class="mt-2 text-slate-200 leading-relaxed whitespace-pre-line text-[11.5px]">${escLocal(q.modelAnswer)}</p>
+                    </details>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[#8FA897] uppercase mb-1">My Practice Answer / Notes (Auto-Saved)</label>
+                        <textarea rows="2" oninput="saveInterviewQuestionNote('${escLocal(q.id)}', this.value)" placeholder="Write your own metrics or talking points to track..." class="w-full bg-[#070D09] border border-[#234433] focus:border-[#DFB76C] rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none">${escLocal(savedNote)}</textarea>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.toggleInterviewQuestionPracticed = function(qid) {
+            const state = loadTrackerState();
+            if (!state.practiced) state.practiced = {};
+            state.practiced[qid] = !state.practiced[qid];
+            saveTrackerState(state);
+            renderInterviewQaCards(state);
+        };
+
+        window.saveInterviewQuestionNote = function(qid, val) {
+            const state = loadTrackerState();
+            if (!state.notes) state.notes = {};
+            state.notes[qid] = val;
+            saveTrackerState(state);
+        };
+
+        window.downloadInterviewPrepSheet = function() {
+            const state = loadTrackerState();
+            if (!Array.isArray(state.items) || !state.items.length) return;
+            const lines = [
+                `DPD AI RESUME — INTERVIEW PREP Q&A SHEET`,
+                `Role: ${state.role || ''} | Industry: ${state.industry || ''}`,
+                `Progress: ${document.getElementById('interviewTrackerLabel')?.innerText || ''}`,
+                `============================================================`,
+                ''
+            ];
+            state.items.forEach((q, idx) => {
+                const done = (state.practiced && state.practiced[q.id]) ? '[PRACTICED]' : '[PENDING]';
+                const note = (state.notes && state.notes[q.id]) ? state.notes[q.id] : '';
+                lines.push(`Q${idx + 1} ${done} (${q.category}): ${q.question}`);
+                if (q.whyAsked) lines.push(`Why Asked: ${q.whyAsked}`);
+                lines.push(`Model Answer:\n${q.modelAnswer}`);
+                if (note) lines.push(`My Notes:\n${note}`);
+                lines.push('');
+            });
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Interview_Prep_${(state.role || 'Resume').replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        document.getElementById('interviewIndustrySelect')?.addEventListener('change', function() {
+            this.dataset.userPicked = '1';
         });
     })();
     </script>
