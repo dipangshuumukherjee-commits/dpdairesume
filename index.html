@@ -1697,28 +1697,36 @@
                 </div>
             </div>
 
-            <!-- Live Auto-Track Readiness Bar -->
+            <!-- Live Auto-Track Readiness Bar + Page Status -->
             <div class="bg-[#070D09] border border-[#183124] rounded-xl p-3 mb-3">
-                <div class="flex items-center justify-between text-xs mb-1.5">
-                    <span class="font-bold text-slate-200">Auto-Track Preparation Progress</span>
-                    <span id="interviewTrackerLabel" class="font-black text-[#DFB76C]">0 / 0 Practiced (0%)</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                    <span class="font-bold text-slate-200">Auto-Track Progress <span class="text-[10px] text-[#8FA897] font-normal">(Most common questions first • 5 per page • EEO-compliant)</span></span>
+                    <span id="interviewTrackerLabel" class="font-black text-[#DFB76C]">0 / 30 Practiced (0%)</span>
                 </div>
                 <div class="w-full h-2.5 bg-[#112219] rounded-full overflow-hidden border border-[#183124]">
                     <div id="interviewTrackerBar" class="h-full bg-gradient-to-r from-emerald-500 to-[#DFB76C] transition-all duration-300" style="width: 0%;"></div>
                 </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#183124]/80 text-[11px]">
+                    <span id="interviewPageSummary" class="text-slate-300 font-semibold">Page 1 of 6 • Showing Q1–Q5 of 30</span>
+                    <div id="interviewPageDots" class="flex flex-wrap items-center gap-1"></div>
+                </div>
             </div>
 
-            <!-- Scrollable Q&A Cards List -->
+            <!-- Scrollable Q&A Cards List (Shows 5 Questions Per Page) -->
             <div id="interviewQaListContainer" class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-1 mb-3">
-                <div class="text-center text-xs text-slate-400 py-8">Click "⚡ Generate / Refresh Q&amp;A" to prepare tailored interview questions from your resume.</div>
+                <div class="text-center text-xs text-slate-400 py-8">Click "⚡ Generate / Refresh Q&amp;A" to prepare 30 tailored interview questions from your resume.</div>
             </div>
 
-            <!-- Footer Export & Close Actions -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#183124] text-xs">
-                <span class="text-[11px] text-[#8FA897]">💾 Your practice progress &amp; custom answers auto-save locally.</span>
+            <!-- Pagination Navigation + Export Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#183124] text-xs">
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="downloadInterviewPrepSheet()" class="bg-[#112219] hover:bg-[#183124] border border-[#DFB76C]/40 text-[#DFB76C] font-bold py-2 px-3.5 rounded-lg cursor-pointer">📥 Download Q&amp;A Sheet (.txt)</button>
-                    <button type="button" onclick="closeInterviewPrepModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-4 rounded-lg border border-slate-600 cursor-pointer">Close</button>
+                    <button type="button" id="btnPrevInterviewPage" onclick="changeInterviewPage(-1)" class="bg-[#112219] hover:bg-[#183124] disabled:opacity-40 disabled:cursor-not-allowed border border-[#234433] text-slate-200 font-bold py-2 px-3 rounded-lg cursor-pointer transition-colors">← Previous 5</button>
+                    <button type="button" id="btnNextInterviewPage" onclick="changeInterviewPage(1)" class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black py-2 px-4 rounded-lg shadow cursor-pointer transition-all">Next 5 Questions ➔</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="hidden md:inline text-[10px] text-[#8FA897]">💾 Auto-saved locally</span>
+                    <button type="button" onclick="downloadInterviewPrepSheet()" class="bg-[#112219] hover:bg-[#183124] border border-[#DFB76C]/40 text-[#DFB76C] font-bold py-2 px-3 rounded-lg cursor-pointer">📥 Download All 30 Q&amp;A (.txt)</button>
+                    <button type="button" onclick="closeInterviewPrepModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 px-3.5 rounded-lg border border-slate-600 cursor-pointer">Close</button>
                 </div>
             </div>
         </div>
@@ -3126,6 +3134,9 @@ function wipeAllDeviceData() {
         localStorage.removeItem('dpd_lead_captured');
         localStorage.removeItem('dpd_ai_opt_count');
         localStorage.removeItem('dpd_custom_gemini_key');
+        localStorage.removeItem('dpd_interview_tracker_v1');
+        localStorage.removeItem('dpd_pending_checkout');
+        localStorage.removeItem('dpd_feedback_log');
         sessionStorage.clear();
     } catch(e) {}
     clearAllFormInputStateData(true);
@@ -7133,6 +7144,7 @@ window.onload = async function() {
     <script id="dpdInterviewPrepSuite">
     (function() {
         const TRACKER_STORAGE_KEY = 'dpd_interview_tracker_v1';
+        const PAGE_SIZE = 5;
 
         function syncInterviewBadgeUI() {
             const badge = document.getElementById('interviewPrepLockBadge');
@@ -7148,7 +7160,6 @@ window.onload = async function() {
         }
 
         window.syncInterviewBadgeUI = syncInterviewBadgeUI;
-        // Safely decorate renderSubscriptionStatusIndicator without modifying it
         if (typeof renderSubscriptionStatusIndicator === 'function') {
             const _origRenderSub = renderSubscriptionStatusIndicator;
             renderSubscriptionStatusIndicator = function() {
@@ -7171,6 +7182,11 @@ window.onload = async function() {
             return 'Management & General Corporate';
         }
 
+        function sanitizeSafeId(raw, fallbackIdx) {
+            const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '');
+            return cleaned || ('q' + (fallbackIdx + 1));
+        }
+
         function loadTrackerState() {
             try { return JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || '{}') || {}; } catch(e) { return {}; }
         }
@@ -7183,7 +7199,7 @@ window.onload = async function() {
             const hasLocalPass = (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass());
             if (!hasLocalPass) {
                 if (typeof displaySubscriptionGateway === 'function') {
-                    displaySubscriptionGateway('pdf', '🎯 Unlock AI Interview Prep Q&A! Tailored recruiter questions, STAR answers & auto-track progress built from your resume are unlocked exclusively for Weekly (₹39) & Monthly (₹99) pass holders.');
+                    displaySubscriptionGateway('pdf', '🎯 Unlock AI Interview Prep Q&A (30+ Questions)! Personalized recruiter questions & STAR answers tailored to your resume, target role & industry are exclusive to Weekly (₹39) & Monthly (₹99) pass holders.');
                 }
                 return;
             }
@@ -7227,7 +7243,8 @@ window.onload = async function() {
             document.getElementById('dpdInterviewPrepModal')?.classList.remove('hidden');
 
             const stored = loadTrackerState();
-            if (Array.isArray(stored.items) && stored.items.length > 0 && stored.role === role) {
+            if (Array.isArray(stored.items) && stored.items.length >= 30 && stored.role === role) {
+                if (!stored.currentPage) stored.currentPage = 1;
                 renderInterviewQaCards(stored);
             } else {
                 await window.generateSubscriptionInterviewQA(false);
@@ -7238,57 +7255,267 @@ window.onload = async function() {
             document.getElementById('dpdInterviewPrepModal')?.classList.add('hidden');
         };
 
-        function buildSmartFallbackQA(role, industry, focus, skillsList, expList, projList) {
-            const topSkill1 = skillsList[0] || 'Core Domain Tools';
-            const topSkill2 = skillsList[1] || 'Process Optimization';
-            const topSkill3 = skillsList[2] || 'Stakeholder Reporting';
-            const latestExp = (expList && expList.find(e => e && (e.role || e.company))) || { role: role, company: 'your previous organization' };
-            const latestProj = (projList && projList.find(p => p && p.title)) || { title: 'a key operational/technical initiative', tools: topSkill1 };
+        function buildSmartFallback30QA(role, industry, focus, skillsList, expList, projList) {
+            const s1 = skillsList[0] || 'Core Domain Tools';
+            const s2 = skillsList[1] || 'Process Optimization';
+            const s3 = skillsList[2] || 'Reporting & Analytics';
+            const s4 = skillsList[3] || 'Cross-Functional Execution';
+            const s5 = skillsList[4] || 'Quality Assurance';
+            const validExps = (expList || []).filter(e => e && (e.role || e.company));
+            const exp1 = validExps[0] || { role: role, company: 'your recent organization', dates: 'most recent role' };
+            const exp2 = validExps[1] || { role: 'your earlier role', company: 'your prior team', dates: 'earlier experience' };
+            const validProjs = (projList || []).filter(p => p && p.title);
+            const proj1 = validProjs[0] || { title: 'your primary portfolio project', tools: s1 };
+            const proj2 = validProjs[1] || { title: 'a cross-team workflow improvement', tools: s2 };
 
-            return [
+            // Ordered strictly: Most Common Screening First (Q1-Q5) -> Resume Deep-Dive (Q6-Q10) -> Technical (Q11-Q15) -> Industry Scenarios (Q16-Q20) -> STAR Behavioral (Q21-Q25) -> Leadership & Closing (Q26-Q30)
+            const bank = [
+                // PAGE 1: MOST COMMON SCREENING QUESTIONS (Q1-Q5)
                 {
-                    id: 'q1',
-                    category: 'Resume Deep-Dive',
-                    question: `Walk me through your experience as ${latestExp.role || role} at ${latestExp.company || 'your organization'} — what was your biggest measurable achievement?`,
-                    whyAsked: 'Tests ownership, clarity of communication, and whether your resume metrics are genuine.',
-                    modelAnswer: `Situation/Task: While working at ${latestExp.company || 'our team'} as ${latestExp.role || role}, we needed faster turnaround and higher accuracy.\nAction: I leveraged ${topSkill1} and ${topSkill2} to streamline core workflows and remove manual bottlenecks.\nResult: Improved execution efficiency measurably while maintaining 100% quality compliance.`
+                    category: '1. Most Common • Screening',
+                    question: `As your interviewer for this ${role} opening in ${industry}, walk me through your background — what makes your profile a strong fit right now?`,
+                    whyAsked: 'Opening #1 screening question asked in 95%+ of interviews to gauge clarity and role alignment.',
+                    modelAnswer: `Keep it to 90 seconds (Present-Past-Future): Mention your current/recent focus as ${exp1.role || role}, highlight measurable impact using ${s1} and ${s2}, and explain why this ${industry} team matches your next career step.`
                 },
                 {
-                    id: 'q2',
-                    category: 'Technical & Role-Specific',
-                    question: `For a ${role} role in ${industry}, how do you apply ${topSkill1} alongside ${topSkill2} in day-to-day execution?`,
-                    whyAsked: 'Checks hands-on tool depth rather than surface-level keyword stuffing.',
-                    modelAnswer: `Start by framing the business goal, then explain your workflow step-by-step using ${topSkill1} for primary analysis/execution and ${topSkill2} for validation, automation, or reporting. End with how you verify data quality and edge cases.`
+                    category: '1. Most Common • Motivation',
+                    question: `Why are you targeting the ${role} designation specifically in the ${industry} sector?`,
+                    whyAsked: 'Checks genuine domain motivation versus mass-applying to every open job.',
+                    modelAnswer: `Connect ${industry} trends directly with your core strengths (${s1}, ${s3}). Reference a real problem this industry solves and how your hands-on experience in ${exp1.company || 'past teams'} prepares you from Day 1.`
                 },
                 {
-                    id: 'q3',
-                    category: 'Project Deep-Dive',
-                    question: `Tell me about "${latestProj.title}" (${latestProj.tools || topSkill1}) on your resume. What trade-offs or challenges did you solve?`,
-                    whyAsked: 'Separates candidates who built real systems from those who only assisted.',
-                    modelAnswer: `Explain the exact problem statement of ${latestProj.title}, why you chose ${latestProj.tools || topSkill1}, one unexpected bottleneck you hit mid-way, and the final measurable outcome.`
+                    category: '1. Most Common • Core Value',
+                    question: `Looking at all your work experience on this resume, what is the single biggest achievement you are most proud of?`,
+                    whyAsked: 'Separates high performers with measurable outcomes from task-followers.',
+                    modelAnswer: `Pick one flagship result from ${exp1.company || 'your last role'}. State the baseline problem, the exact action you led with ${s1}, and the quantified outcome (%, time saved, revenue/cost, or accuracy gain).`
                 },
                 {
-                    id: 'q4',
-                    category: 'HR & Behavioral (STAR)',
-                    question: `Describe a high-pressure deadline in ${industry} where priorities changed suddenly. How did you handle stakeholders?`,
-                    whyAsked: 'Evaluates composure, prioritization, and cross-functional reliability.',
-                    modelAnswer: `Use STAR: Briefly state the sudden shift, explain how you triaged tasks by business impact, proactively updated stakeholders with realistic ETAs, and delivered the critical scope on time without sacrificing accuracy.`
+                    category: '1. Most Common • Self-Awareness',
+                    question: `What are your strongest skills for a ${role} in ${industry}, and what is one skill area you are actively sharpening?`,
+                    whyAsked: 'Tests honesty, maturity, and whether your strengths match the job scorecard.',
+                    modelAnswer: `Highlight ${s1} and ${s2} as proven strengths backed by results. For growth, pick a secondary advanced topic (never a fatal flaw) and explain concrete steps or certifications you are completing now.`
                 },
                 {
-                    id: 'q5',
-                    category: 'Scenario & Problem Solving',
-                    question: `Suppose your ${topSkill3} process fails or shows conflicting numbers 2 hours before an executive review. What are your first 3 steps?`,
-                    whyAsked: 'Tests troubleshooting discipline under real job pressure.',
-                    modelAnswer: `1) Isolate root cause and validate upstream inputs quickly. 2) Apply a clean verification check or fallback dataset so leadership is not blocked. 3) Document the anomaly and implement a permanent safeguard afterward.`
+                    category: '1. Most Common • Hiring Pitch',
+                    question: `If we hire you today as our ${role}, what will you focus on during your first 30, 60, and 90 days?`,
+                    whyAsked: 'Shows business readiness, structured thinking, and speed to productivity.',
+                    modelAnswer: `Days 1–30: Audit ${industry} workflows, data/tools (${s1}), and stakeholder KPIs. Days 31–60: Deliver a quick win by optimizing one bottleneck. Days 61–90: Scale documented improvements across the team.`
+                },
+
+                // PAGE 2: RESUME & EXPERIENCE DEEP-DIVE (Q6-Q10)
+                {
+                    category: '2. Resume Deep-Dive',
+                    question: `On your resume at ${exp1.company || 'your recent company'} (${exp1.dates || 'recent tenure'}), how did you measure success in your role as ${exp1.role || role}?`,
+                    whyAsked: 'Verifies whether your listed bullet points reflect real KPI ownership.',
+                    modelAnswer: `Name 2–3 exact KPIs you tracked (e.g., SLA turnaround, error rate, throughput, cost variance) and explain your review cadence with management.`
                 },
                 {
-                    id: 'q6',
-                    category: 'Role Alignment & Closing',
-                    question: `Why are you targeting this ${role} opportunity in ${industry}, and what value will you bring in your first 90 days?`,
-                    whyAsked: 'Checks long-term intent and immediate 30-60-90 day ROI readiness.',
-                    modelAnswer: `Days 1–30: Audit existing tools (${topSkill1}, ${topSkill2}) and stakeholder workflows. Days 31–60: Automate one recurring bottleneck. Days 61–90: Scale measurable KPIs tailored to ${industry} targets.`
+                    category: '2. Resume Deep-Dive',
+                    question: `Walk me through the hardest technical or operational problem you solved while at ${exp1.company || 'your last organization'}.`,
+                    whyAsked: 'Tests depth under scrutiny when probing your primary resume entry.',
+                    modelAnswer: `Detail the root-cause analysis you ran, why initial assumptions fell short, how you applied ${s1} / ${s2} to fix it permanently, and how you prevented recurrence.`
+                },
+                {
+                    category: '2. Resume Deep-Dive',
+                    question: `Comparing your work at ${exp2.company || 'an earlier organization'} to ${exp1.company || 'your recent role'}, how did your responsibilities grow?`,
+                    whyAsked: 'Evaluates career progression, autonomy, and readiness for higher scope.',
+                    modelAnswer: `Contrast tactical execution in your earlier role (${exp2.role || 'early career'}) with broader process ownership, stakeholder alignment, and mentoring in your latest role.`
+                },
+                {
+                    category: '2. Resume Deep-Dive',
+                    question: `I see "${proj1.title}" listed under your projects using ${proj1.tools || s1}. What specific decision did YOU own end-to-end?`,
+                    whyAsked: 'Confirms individual contribution rather than team credit.',
+                    modelAnswer: `Clarify the exact architecture/workflow you designed personally, one key constraint you balanced, and why your implementation using ${proj1.tools || s1} worked cleanly.`
+                },
+                {
+                    category: '2. Resume Deep-Dive',
+                    question: `Tell me about "${proj2.title}" — if you had to rebuild or scale it 10x today for an enterprise ${industry} client, what would you change?`,
+                    whyAsked: 'Tests systems maturity and ability to learn retrospectively.',
+                    modelAnswer: `Acknowledge what worked well, then discuss scaling upgrades: stronger validation/testing, automation via ${s2}, clearer documentation, and monitoring alerts.`
+                },
+
+                // PAGE 3: TECHNICAL & SKILL MASTERY (Q11-Q15)
+                {
+                    category: '3. Technical & Skills',
+                    question: `You listed ${s1} on your resume. Explain a non-obvious edge case or mistake professionals often make when using ${s1} in ${industry}.`,
+                    whyAsked: 'Distinguishes hands-on practitioners from beginners who only read tutorials.',
+                    modelAnswer: `Describe a specific pitfall (e.g., unhandled edge inputs, performance bottlenecks, stale assumptions, or manual overrides) and demonstrate the clean best practice you enforce.`
+                },
+                {
+                    category: '3. Technical & Skills',
+                    question: `How do you integrate ${s1} with ${s2} to build a repeatable workflow rather than doing manual one-off fixes?`,
+                    whyAsked: 'Checks automation mindset and end-to-end engineering/operational rigor.',
+                    modelAnswer: `Explain input standardization, automated checks with ${s1}, pipeline handoff into ${s2}, and how you audit outputs with ${s3}.`
+                },
+                {
+                    category: '3. Technical & Skills',
+                    question: `How do you ensure accuracy, compliance, and auditability when working with ${s3} for management decisions?`,
+                    whyAsked: 'Critical in ${industry} roles where flawed metrics cost real money or compliance risk.',
+                    modelAnswer: `Explain your verification checklist: source reconciliation, boundary checks, peer review, and version-controlled audit logs.`
+                },
+                {
+                    category: '3. Technical & Skills',
+                    question: `Which metrics or dashboards powered by ${s4} do you rely on weekly to spot risks early before they escalate?`,
+                    whyAsked: 'Evaluates proactive operational visibility instead of firefighting.',
+                    modelAnswer: `Describe leading vs. lagging indicators you monitor (e.g., exception queues, cycle-time variance, SLA breaches) and threshold alerts you set.`
+                },
+                {
+                    category: '3. Technical & Skills',
+                    question: `When adopting a new ${s5} tool or ${industry} standard with zero prior playbook, how do you ramp up safely?`,
+                    whyAsked: 'Tests learning agility and low-risk execution discipline.',
+                    modelAnswer: `Review official specs/compliance constraints first, build a small isolated proof-of-concept, validate edge cases against real sample data, and document SOPs for the team.`
+                },
+
+                // PAGE 4: INDUSTRY-SPECIFIC SCENARIOS & PROBLEM SOLVING (Q16-Q20)
+                {
+                    category: '4. Industry Scenario',
+                    question: `Scenario: In ${industry}, a critical ${s1} workflow breaks or produces conflicting numbers 2 hours before a client/leadership review. What do you do step-by-step?`,
+                    whyAsked: 'Tests crisis triage, honesty, and calm troubleshooting under strict deadlines.',
+                    modelAnswer: `1) Freeze bad outputs and notify the lead immediately with an ETA. 2) Isolate recent changes/inputs to find the root cause. 3) Deploy a verified safe dataset/workaround for the review, then implement a permanent fix afterward.`
+                },
+                {
+                    category: '4. Industry Scenario',
+                    question: `Scenario: A senior stakeholder asks for an urgent shortcut that bypasses standard ${industry} ${s5} checks. How do you respond?`,
+                    whyAsked: 'Assesses ethics, regulatory integrity, and persuasive pushback skills.',
+                    modelAnswer: `Explain the concrete business/compliance risk neutrally, offer a fast compliant alternative that still meets their timeline, and document any executive sign-off transparently.`
+                },
+                {
+                    category: '4. Industry Scenario',
+                    question: `Scenario: You inherit messy, undocumented ${s3} records/systems from a previous ${role}. How do you clean and stabilize them in Week 1?`,
+                    whyAsked: 'Reflects real workplace conditions in fast-moving teams.',
+                    modelAnswer: `Baseline what currently drives critical operations, quarantine broken records, create a simple schema/checklist first, automate top recurring cleanups, and tag edge cases for review.`
+                },
+                {
+                    category: '4. Industry Scenario',
+                    question: `Scenario: You notice two teams in your ${industry} org tracking the exact same KPI differently, causing conflicting reports. How do you align them?`,
+                    whyAsked: 'Tests data governance, diplomacy, and executive alignment.',
+                    modelAnswer: `Map both definitions side-by-side without blame, trace why each team calculates it differently, propose one single source of truth tied to business outcomes, and get shared sign-off.`
+                },
+                {
+                    category: '4. Industry Scenario',
+                    question: `Scenario: Budget and headcount are frozen this quarter, yet workload increases by 30% for your ${role} function. How do you protect quality?`,
+                    whyAsked: 'Tests leverage, prioritization, and operational creativity.',
+                    modelAnswer: `Eliminate low-value manual reporting, automate repetitive ${s1}/${s2} steps, renegotiate non-critical SLAs using priority tiers, and standardize templates.`
+                },
+
+                // PAGE 5: BEHAVIORAL & STAKEHOLDER COLLABORATION (STAR) (Q21-Q25)
+                {
+                    category: '5. Behavioral (STAR)',
+                    question: `Tell me about a time you disagreed strongly with a manager or peer on a ${role} decision. How did you resolve it?`,
+                    whyAsked: 'Evaluates emotional intelligence, data-backed persuasion, and ego control.',
+                    modelAnswer: `STAR: Focus on facts and shared goals rather than personal opinion. Explain how you presented metrics, listened to their constraint, tested a compromise, and committed cleanly once decided.`
+                },
+                {
+                    category: '5. Behavioral (STAR)',
+                    question: `Describe a mistake or missed target in your career. What happened and what permanent system did you build afterward?`,
+                    whyAsked: 'Red-flag check for blame-shifting vs. genuine accountability.',
+                    modelAnswer: `Own the mistake directly in 2 sentences, show the immediate recovery action you took, and spend 70% of your answer on the checklist/automation you introduced so it never recurred.`
+                },
+                {
+                    category: '5. Behavioral (STAR)',
+                    question: `Give an example of translating complex ${s1} findings into plain business language for a non-technical stakeholder.`,
+                    whyAsked: 'Essential for senior ${role} effectiveness across departments.',
+                    modelAnswer: `Lead with the business decision ("Save ₹X or reduce delays by Y%"), keep technical jargon to a minimum, and use clear visual comparisons.`
+                },
+                {
+                    category: '5. Behavioral (STAR)',
+                    question: `Tell me about a time you had to juggle 3 urgent deadlines simultaneously. How did you decide what came first?`,
+                    whyAsked: 'Checks calm prioritization frameworks (impact vs. urgency).',
+                    modelAnswer: `Show a deliberate framework: ranked by customer/compliance impact, delegated or batched routine items, communicated realistic ETAs early, and hit all core deliverables.`
+                },
+                {
+                    category: '5. Behavioral (STAR)',
+                    question: `Describe a moment you helped onboard, train, or unblock a struggling teammate without being asked.`,
+                    whyAsked: 'Reveals leadership potential and team multiplier behavior.',
+                    modelAnswer: `Explain the bottleneck they faced, how you walked through a reusable checklist/pairing session instead of just doing it for them, and how fast their output improved.`
+                },
+
+                // PAGE 6: LEADERSHIP, CULTURE FIT & CLOSING (Q26-Q30)
+                {
+                    category: '6. Strategy & Closing',
+                    question: `What major trend or disruption in ${industry} over the next 2 years will most affect a ${role}, and how are you preparing?`,
+                    whyAsked: 'Tests forward-looking commercial awareness and AI/industry adaptability.',
+                    modelAnswer: `Discuss automation/AI tooling, stricter data/regulatory expectations, or margin efficiency in ${industry}, and explain how your upskilling in ${s1} keeps you ahead.`
+                },
+                {
+                    category: '6. Strategy & Closing',
+                    question: `What type of work culture and management style brings out your best work as a ${role}?`,
+                    whyAsked: 'Checks mutual team compatibility without asking prohibited personal questions.',
+                    modelAnswer: `Highlight clear ownership, constructive feedback loops, transparent KPIs, and collaborative cross-functional execution.`
+                },
+                {
+                    category: '6. Strategy & Closing',
+                    question: `What are your compensation expectations and availability/notice timeline if selected for this ${role} role?`,
+                    whyAsked: 'Confirms budget alignment and realistic onboarding dates early.',
+                    modelAnswer: `Provide a well-researched market range tailored to ${industry} and role scope while emphasizing enthusiasm for total growth, and give your exact notice/buyout clarity.`
+                },
+                {
+                    category: '6. Strategy & Closing',
+                    question: `Is there anything on your resume or in our ${focus} discussion that you feel we haven't covered yet?`,
+                    whyAsked: 'Final opportunity to highlight an overlooked strength or clear up any subtle doubt.',
+                    modelAnswer: `Use 30 seconds to reinforce one high-ROI skill (${s2}/${s3}) or project achievement you didn't get to spotlight yet.`
+                },
+                {
+                    category: '6. Strategy & Closing',
+                    question: `Before we wrap up: What 2 smart questions would YOU ask your interviewer about this ${role} and ${industry} roadmap?`,
+                    whyAsked: 'Candidates who ask sharp questions stand out in the top 5% of applicants.',
+                    modelAnswer: `Ask: 1) "What is the #1 bottleneck the new ${role} needs to solve in the first 90 days?" 2) "How does this team measure success at the 6-month performance review?"`
                 }
             ];
+
+            return bank.map((item, idx) => ({
+                id: 'q' + (idx + 1),
+                category: item.category,
+                question: item.question,
+                whyAsked: item.whyAsked,
+                modelAnswer: item.modelAnswer
+            }));
+        }
+
+        async function fetchAiBatch(role, industry, focus, skillsList, expSummary, projSummary, jd, batchNum) {
+            const batchDesc = batchNum === 1
+                ? 'Questions 1 to 15: Start strictly with Q1-Q5 MOST COMMON screening & opener questions ("Walk me through your resume", "Why this role/industry?", "Biggest achievement", "Strengths/growth", "30-60-90 day plan"), followed by Q6-Q10 Resume Experience & Project Deep-Dive, and Q11-Q15 Core Technical/Skill Mastery.'
+                : 'Questions 16 to 30: Generate Q16-Q20 Real-World Industry Scenarios & Problem Solving, Q21-Q25 STAR Behavioral & Stakeholder questions, and Q26-Q30 Domain Strategy, Work Style & Closing Interview Questions.';
+
+            const prompt = `Act strictly as an experienced Senior Hiring Manager & Panel Interviewer conducting an interview for the designation "${role}" in the "${industry}" industry.
+Interview Focus: ${focus}
+Candidate Resume Skills: ${skillsList.join(', ')}
+Candidate Work Experience:
+${expSummary || 'Not specified'}
+Candidate Projects:
+${projSummary || 'Not specified'}
+Target Job Description:
+${jd.slice(0, 800) || 'Standard industry benchmarks'}
+
+TASK: Generate EXACTLY 15 realistic interviewer questions for ${batchDesc}
+STRICT RULES:
+1. Speak in natural first-person interviewer persona tailored to ${role} in ${industry}.
+2. Most common high-probability questions MUST come first in Batch 1.
+3. Follow all EEO / government anti-discrimination laws (strictly role, skill & competency questions; NEVER ask about age, gender, religion, marital status, caste, nationality, or health).
+4. Return ONLY a valid JSON array of 15 objects with exact keys:
+[{"id":"q${batchNum === 1 ? '1' : '16'}","category":"...","question":"...","whyAsked":"...","modelAnswer":"..."}]`;
+
+            const headers = (typeof getGeminiApiHeaders === 'function') ? getGeminiApiHeaders() : { 'Content-Type': 'application/json' };
+            const res = await fetch('/api/gemini', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const rawText = (typeof extractGeminiText === 'function') ? extractGeminiText(data) : (data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+            const parsed = (typeof extractJsonFromText === 'function') ? extractJsonFromText(rawText) : JSON.parse(rawText);
+            if (!Array.isArray(parsed) || parsed.length < 5) return null;
+            return parsed.map((q, idx) => ({
+                id: sanitizeSafeId(q.id, (batchNum === 1 ? 0 : 15) + idx),
+                category: String(q.category || focus),
+                question: String(q.question || ''),
+                whyAsked: String(q.whyAsked || ''),
+                modelAnswer: String(q.modelAnswer || '')
+            })).filter(q => q.question);
         }
 
         window.generateSubscriptionInterviewQA = async function(forceRefresh) {
@@ -7299,51 +7526,45 @@ window.onload = async function() {
             const btn = document.getElementById('btnGenerateInterviewQA');
             const listEl = document.getElementById('interviewQaListContainer');
             const role = (document.getElementById('formTitle')?.value || engineState?.personal?.title || 'Professional').trim();
-            const industry = document.getElementById('interviewIndustrySelect')?.value || 'General Corporate';
-            const focus = document.getElementById('interviewRoundSelect')?.value || 'All Rounds';
+            const industry = document.getElementById('interviewIndustrySelect')?.value || 'Management & General Corporate';
+            const focus = document.getElementById('interviewRoundSelect')?.value || 'All Rounds (HR + Technical + Resume)';
             const skillsRaw = (document.getElementById('formSkillsList')?.value || '').trim();
             const skillsList = (skillsRaw ? skillsRaw.split(',') : (engineState?.skills || [])).map(s => s.trim()).filter(Boolean);
             const jd = (document.getElementById('jobDescriptionTarget')?.value || '').trim();
-            const expSummary = (engineState?.experience || []).filter(e => e && (e.company || e.role)).slice(0, 3).map(e => `${e.role} at ${e.company}: ${(e.duties || '').slice(0, 220)}`).join('\n');
+            const expSummary = (engineState?.experience || []).filter(e => e && (e.company || e.role)).slice(0, 3).map(e => `${e.role} at ${e.company} (${e.dates || ''}): ${(e.duties || '').slice(0, 220)}`).join('\n');
             const projSummary = (engineState?.projects || []).filter(p => p && p.title).slice(0, 2).map(p => `${p.title} [${p.tools || ''}]: ${(p.description || '').slice(0, 180)}`).join('\n');
 
-            if (btn) { btn.innerText = '⏳ Generating Tailored Q&A...'; btn.disabled = true; }
-            if (listEl) listEl.innerHTML = '<div class="text-center text-xs text-amber-300 py-8 font-bold">🤖 Synthesizing personalized recruiter Q&amp;A from your resume, designation &amp; industry...</div>';
+            if (btn) { btn.innerText = '⏳ Generating 30 Q&A...'; btn.disabled = true; }
+            if (listEl) listEl.innerHTML = `<div class="text-center text-xs text-amber-300 py-10 font-bold">🤖 Your ${escLocal(industry)} Hiring Manager is preparing 30 tailored Q&amp;As for ${escLocal(role)} (most common questions first)...</div>`;
 
-            let qaItems = null;
+            let finalItems = [];
             try {
-                const prompt = `Act as a senior hiring manager in ${industry}. Generate 6 realistic, high-impact interview Q&A items tailored to this candidate.\nTarget Designation: ${role}\nIndustry: ${industry}\nFocus: ${focus}\nSkills: ${skillsList.join(', ')}\nExperience:\n${expSummary}\nProjects:\n${projSummary}\nJob Description:\n${jd.slice(0, 900)}\n\nReturn ONLY a valid JSON array of objects with exact keys:\n[{"id":"q1","category":"Resume Deep-Dive","question":"...","whyAsked":"...","modelAnswer":"..."}]`;
+                const [b1, b2] = await Promise.allSettled([
+                    fetchAiBatch(role, industry, focus, skillsList, expSummary, projSummary, jd, 1),
+                    fetchAiBatch(role, industry, focus, skillsList, expSummary, projSummary, jd, 2)
+                ]);
+                const list1 = (b1.status === 'fulfilled' && Array.isArray(b1.value)) ? b1.value : [];
+                const list2 = (b2.status === 'fulfilled' && Array.isArray(b2.value)) ? b2.value : [];
+                finalItems = [...list1, ...list2];
+            } catch(err) {
+                console.warn('Gemini interview Q&A unavailable, activating full 30-Q interviewer engine:', err);
+            }
 
-                const headers = (typeof getGeminiApiHeaders === 'function') ? getGeminiApiHeaders() : { 'Content-Type': 'application/json' };
-                const res = await fetch('/api/gemini', {
-                    method: 'POST',
-                    headers,
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: { responseMimeType: 'application/json' }
-                    })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const rawText = (typeof extractGeminiText === 'function') ? extractGeminiText(data) : (data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
-                    const parsed = (typeof extractJsonFromText === 'function') ? extractJsonFromText(rawText) : JSON.parse(rawText);
-                    if (Array.isArray(parsed) && parsed.length >= 3) {
-                        qaItems = parsed.map((q, idx) => ({
-                            id: q.id || `q${idx + 1}`,
-                            category: q.category || focus,
-                            question: q.question || '',
-                            whyAsked: q.whyAsked || '',
-                            modelAnswer: q.modelAnswer || ''
-                        })).filter(q => q.question);
+            // Guarantee at least 30 crisp, non-empty interviewer questions ordered most-common-first
+            const fallback30 = buildSmartFallback30QA(role, industry, focus, skillsList, engineState?.experience || [], engineState?.projects || []);
+            if (finalItems.length < 30) {
+                const existingQs = new Set(finalItems.map(x => x.question.toLowerCase()));
+                for (let i = 0; i < fallback30.length && finalItems.length < 30; i++) {
+                    if (!existingQs.has(fallback30[i].question.toLowerCase())) {
+                        finalItems.push(fallback30[i]);
                     }
                 }
-            } catch(err) {
-                console.warn('Gemini interview Q&A unavailable, using tailored local Q&A generator:', err);
             }
-
-            if (!qaItems || !qaItems.length) {
-                qaItems = buildSmartFallbackQA(role, industry, focus, skillsList, engineState?.experience || [], engineState?.projects || []);
-            }
+            // Re-index clean unique safe IDs q1..q30
+            finalItems = finalItems.map((item, idx) => ({
+                ...item,
+                id: 'q' + (idx + 1)
+            }));
 
             const prev = loadTrackerState();
             const practicedMap = forceRefresh ? {} : (prev.practiced || {});
@@ -7352,7 +7573,8 @@ window.onload = async function() {
                 role,
                 industry,
                 focus,
-                items: qaItems,
+                currentPage: 1,
+                items: finalItems,
                 practiced: practicedMap,
                 notes: notesMap,
                 updatedAt: Date.now()
@@ -7360,12 +7582,13 @@ window.onload = async function() {
             saveTrackerState(nextState);
             renderInterviewQaCards(nextState);
 
-            if (btn) { btn.innerText = '⚡ Generate / Refresh Q&A'; btn.disabled = false; }
+            if (btn) { btn.innerText = '⚡ Generate / Refresh 30 Q&A'; btn.disabled = false; }
         };
 
         function updateTrackerGauge(state) {
-            const total = (state.items || []).length;
-            const practicedCount = (state.items || []).filter(q => !!(state.practiced && state.practiced[q.id])).length;
+            const items = state.items || [];
+            const total = items.length;
+            const practicedCount = items.filter(q => !!(state.practiced && state.practiced[q.id])).length;
             const pct = total ? Math.round((practicedCount / total) * 100) : 0;
             const lbl = document.getElementById('interviewTrackerLabel');
             const bar = document.getElementById('interviewTrackerBar');
@@ -7374,41 +7597,107 @@ window.onload = async function() {
         }
 
         function escLocal(s) {
-            return (typeof esc === 'function') ? esc(s) : String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function renderInterviewQaCards(state) {
             const listEl = document.getElementById('interviewQaListContainer');
             if (!listEl) return;
+            const items = state.items || [];
+            const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+            let curPage = parseInt(state.currentPage || 1, 10);
+            if (isNaN(curPage) || curPage < 1) curPage = 1;
+            if (curPage > totalPages) curPage = totalPages;
+            state.currentPage = curPage;
+
             updateTrackerGauge(state);
 
-            listEl.innerHTML = (state.items || []).map((q, idx) => {
-                const isDone = !!(state.practiced && state.practiced[q.id]);
-                const savedNote = (state.notes && state.notes[q.id]) ? state.notes[q.id] : '';
+            const startIdx = (curPage - 1) * PAGE_SIZE;
+            const endIdx = Math.min(items.length, startIdx + PAGE_SIZE);
+            const pageItems = items.slice(startIdx, endIdx);
+
+            const pageSummary = document.getElementById('interviewPageSummary');
+            if (pageSummary) {
+                pageSummary.innerText = `Page ${curPage} of ${totalPages} • Showing Q${startIdx + 1}–Q${endIdx} of ${items.length}`;
+            }
+
+            const dotsEl = document.getElementById('interviewPageDots');
+            if (dotsEl) {
+                let dotsHtml = '';
+                for (let p = 1; p <= totalPages; p++) {
+                    const pStart = (p - 1) * PAGE_SIZE;
+                    const pSlice = items.slice(pStart, pStart + PAGE_SIZE);
+                    const pAllDone = pSlice.length > 0 && pSlice.every(q => !!(state.practiced && state.practiced[q.id]));
+                    const isCur = p === curPage;
+                    const cls = isCur
+                        ? 'bg-[#DFB76C] text-[#070D09] font-black border-[#DFB76C]'
+                        : (pAllDone ? 'bg-emerald-900/70 text-emerald-300 border-emerald-600/60' : 'bg-[#112219] text-slate-300 border-[#234433] hover:border-[#DFB76C]/50');
+                    dotsHtml += `<button type="button" onclick="goToInterviewPage(${p})" class="px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer transition-colors ${cls}">${p}${pAllDone ? '✓' : ''}</button>`;
+                }
+                dotsEl.innerHTML = dotsHtml;
+            }
+
+            const prevBtn = document.getElementById('btnPrevInterviewPage');
+            const nextBtn = document.getElementById('btnNextInterviewPage');
+            if (prevBtn) prevBtn.disabled = curPage <= 1;
+            if (nextBtn) {
+                nextBtn.disabled = curPage >= totalPages;
+                nextBtn.innerText = curPage >= totalPages ? 'All Pages Viewed ✓' : `Next 5 Questions (${curPage + 1}/${totalPages}) ➔`;
+            }
+
+            listEl.innerHTML = pageItems.map((q, localIdx) => {
+                const globalNum = startIdx + localIdx + 1;
+                const safeId = sanitizeSafeId(q.id, globalNum - 1);
+                const isDone = !!(state.practiced && state.practiced[safeId]);
+                const savedNote = (state.notes && state.notes[safeId]) ? state.notes[safeId] : '';
                 return `
                 <div class="bg-[#112219] border ${isDone ? 'border-emerald-500/60' : 'border-[#183124]'} rounded-xl p-4 space-y-2.5 transition-all">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded bg-[#070D09] border border-[#DFB76C]/40 text-[#DFB76C] text-[10px] font-black">Q${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-[#070D09] border border-[#DFB76C]/40 text-[#DFB76C] text-[10px] font-black">Q${globalNum}</span>
                             <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${escLocal(q.category)}</span>
                         </div>
-                        <button type="button" onclick="toggleInterviewQuestionPracticed('${escLocal(q.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition-all ${isDone ? 'bg-emerald-600 text-slate-950' : 'bg-[#070D09] border border-slate-600 text-slate-300 hover:border-[#DFB76C]'}">
+                        <button type="button" onclick="toggleInterviewQuestionPracticed('${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition-all ${isDone ? 'bg-emerald-600 text-slate-950' : 'bg-[#070D09] border border-slate-600 text-slate-300 hover:border-[#DFB76C]'}">
                             ${isDone ? '✅ Practiced' : '☑️ Mark Practiced'}
                         </button>
                     </div>
                     <h4 class="text-xs sm:text-sm font-black text-white leading-snug">${escLocal(q.question)}</h4>
-                    ${q.whyAsked ? `<p class="text-[11px] text-amber-300/90"><b>💡 Why interviewers ask this:</b> ${escLocal(q.whyAsked)}</p>` : ''}
+                    ${q.whyAsked ? `<p class="text-[11px] text-amber-300/90"><b>💡 Interviewer Insight:</b> ${escLocal(q.whyAsked)}</p>` : ''}
                     <details class="bg-[#070D09]/80 border border-[#183124] rounded-lg p-2.5 text-xs">
                         <summary class="cursor-pointer font-bold text-[#DFB76C] select-none">👁️ View Tailored Model Answer (STAR)</summary>
                         <p class="mt-2 text-slate-200 leading-relaxed whitespace-pre-line text-[11.5px]">${escLocal(q.modelAnswer)}</p>
                     </details>
                     <div>
                         <label class="block text-[10px] font-bold text-[#8FA897] uppercase mb-1">My Practice Answer / Notes (Auto-Saved)</label>
-                        <textarea rows="2" oninput="saveInterviewQuestionNote('${escLocal(q.id)}', this.value)" placeholder="Write your own metrics or talking points to track..." class="w-full bg-[#070D09] border border-[#234433] focus:border-[#DFB76C] rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none">${escLocal(savedNote)}</textarea>
+                        <textarea rows="2" oninput="saveInterviewQuestionNote('${safeId}', this.value)" placeholder="Write your own metrics or talking points to track..." class="w-full bg-[#070D09] border border-[#234433] focus:border-[#DFB76C] rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none">${escLocal(savedNote)}</textarea>
                     </div>
                 </div>`;
             }).join('');
+
+            listEl.scrollTop = 0;
         }
+
+        window.changeInterviewPage = function(delta) {
+            const state = loadTrackerState();
+            const totalPages = Math.max(1, Math.ceil((state.items || []).length / PAGE_SIZE));
+            const next = Math.max(1, Math.min(totalPages, (state.currentPage || 1) + delta));
+            state.currentPage = next;
+            saveTrackerState(state);
+            renderInterviewQaCards(state);
+        };
+
+        window.goToInterviewPage = function(pageNum) {
+            const state = loadTrackerState();
+            const totalPages = Math.max(1, Math.ceil((state.items || []).length / PAGE_SIZE));
+            state.currentPage = Math.max(1, Math.min(totalPages, parseInt(pageNum, 10) || 1));
+            saveTrackerState(state);
+            renderInterviewQaCards(state);
+        };
 
         window.toggleInterviewQuestionPracticed = function(qid) {
             const state = loadTrackerState();
@@ -7429,7 +7718,7 @@ window.onload = async function() {
             const state = loadTrackerState();
             if (!Array.isArray(state.items) || !state.items.length) return;
             const lines = [
-                `DPD AI RESUME — INTERVIEW PREP Q&A SHEET`,
+                `DPD AI RESUME — COMPLETE 30-QUESTION INTERVIEW PREP SHEET`,
                 `Role: ${state.role || ''} | Industry: ${state.industry || ''}`,
                 `Progress: ${document.getElementById('interviewTrackerLabel')?.innerText || ''}`,
                 `============================================================`,
@@ -7439,16 +7728,18 @@ window.onload = async function() {
                 const done = (state.practiced && state.practiced[q.id]) ? '[PRACTICED]' : '[PENDING]';
                 const note = (state.notes && state.notes[q.id]) ? state.notes[q.id] : '';
                 lines.push(`Q${idx + 1} ${done} (${q.category}): ${q.question}`);
-                if (q.whyAsked) lines.push(`Why Asked: ${q.whyAsked}`);
-                lines.push(`Model Answer:\n${q.modelAnswer}`);
-                if (note) lines.push(`My Notes:\n${note}`);
+                if (q.whyAsked) lines.push(`Interviewer Insight: ${q.whyAsked}`);
+                lines.push(`Model Answer:
+${q.modelAnswer}`);
+                if (note) lines.push(`My Notes:
+${note}`);
                 lines.push('');
             });
             const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Interview_Prep_${(state.role || 'Resume').replace(/\s+/g, '_')}.txt`;
+            a.download = `Interview_Prep_30QA_${(state.role || 'Resume').replace(/\s+/g, '_')}.txt`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
