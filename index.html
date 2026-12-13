@@ -362,7 +362,7 @@
                 e.preventDefault();
                 e.stopPropagation();
                 if (typeof window.checkActiveSubscriptionPass === 'function' && window.checkActiveSubscriptionPass()) {
-                    if (typeof window.dpdSmartPrint === 'function') window.dpdSmartPrint();
+                    if (typeof window.displaySubscriptionGateway === 'function') window.displaySubscriptionGateway('pdf');
                 } else {
                     if (typeof window.downloadFreeWatermarkedPreview === 'function') {
                         window.downloadFreeWatermarkedPreview();
@@ -465,7 +465,7 @@
                                 '<div style="font-size:52px;margin-bottom:12px;">🚨</div>' +
                                 '<h1 style="color:#ef4444;font-size:22px;font-weight:900;margin-bottom:12px;">UNAUTHORIZED MIRROR DETECTED</h1>' +
                                 '<p style="color:#C2D1C7;font-size:13px;line-height:1.6;margin-bottom:24px;">' +
-                                    'This website is an unauthorized, illegal clone of <b>DPD AI Resume Builder</b> hosted on <code>' + host + '</code>. ' +
+                                    'This website is an unauthorized, illegal clone of <b>DPD AI Resume Builder</b> hosted on <code>' + String(host || '').replace(/[<>&"']/g, '') + '</code>. ' +
                                     'All operational features have been suspended to prevent intellectual property theft and consumer fraud.' +
                                 '</p>' +
                                 '<a href="https://dpdai-resume.vercel.app" style="display:inline-block;background:linear-gradient(135deg,#DFB76C,#C5A059);color:#070D09;font-weight:900;padding:12px 28px;border-radius:14px;text-decoration:none;font-size:14px;">' +
@@ -1296,7 +1296,7 @@
                         </div>
                     </div>
                     <div id="canvasDocumentRenderTree" class="space-y-5"></div>
-                    <a id="dpdWatermark" href="https://dpdai-resume.vercel.app" target="_blank" rel="noopener" style="position:absolute; bottom:6px; left:10px; font-size:7px; color:#94a3b8; text-decoration:none; font-family:system-ui,sans-serif; letter-spacing:.2px;">DPD AI RESUME</a>
+                    <a id="dpdWatermark" href="https://dpdai-resume.vercel.app" target="_blank" rel="noopener noreferrer" style="position:absolute; bottom:6px; left:10px; font-size:7px; color:#94a3b8; text-decoration:none; font-family:system-ui,sans-serif; letter-spacing:.2px;">DPD AI RESUME</a>
                 </div>
             </div>
 
@@ -1345,7 +1345,7 @@
                     <div class="text-xs text-slate-400 space-y-2">
                         <p>📍 <strong>Location:</strong> Cooch Behar, West Bengal, India</p>
                         <p>📧 <strong>Email:</strong> <a href="mailto:dipangshu.20@gmail.com" class="text-blue-400 hover:underline">dipangshu.20@gmail.com</a></p>
-                        <p>🔗 <strong>Network:</strong> <a href="https://linkedin.com/" target="_blank" class="text-blue-400 hover:underline">Connect with me on LinkedIn</a></p>
+                        <p>🔗 <strong>Network:</strong> <a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Connect with me on LinkedIn</a></p>
                         <p class="mt-3 italic opacity-80">For technical support, feedback, or feature requests, feel free to reach out directly!</p>
                         <p class="mt-3 text-xs text-slate-500 border-t border-slate-700 pt-3">🔒 <strong class="text-slate-400">Your Privacy Matters:</strong> All resume data is processed locally in your browser. Data is only sent to Google Gemini API when you use AI features. We never sell your data. &nbsp;<button type="button" onclick="openPrivacyPolicyModal()" class="text-blue-400 hover:underline cursor-pointer font-semibold">Read our Privacy Policy →</button></p>
                     </div>
@@ -2364,7 +2364,7 @@ function renderRedFlagAtsProblem(parsed) {
     }
 }
 
-// STEP 3: 1 Free AI Fix, Then Lock Behind ₹39 Pass
+// STEP 3: 1 Free AI Fix, Then Lock Behind ₹39 Pass (Fail-Closed Server Check)
 function checkAiOptimizationAllowance() {
     if (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass()) {
         return true; // VIP or paid pass holders have unlimited access
@@ -2375,6 +2375,27 @@ function checkAiOptimizationAllowance() {
             displaySubscriptionGateway('ai', '🔒 You have used your 1 Free AI Optimization!\n\nUnlock unlimited AI bullet optimization + Clean PDF/Word Exports for 7 days for just ₹39 (Less than a cup of chai!).');
         }
         return false;
+    }
+    return true;
+}
+
+async function checkAiOptimizationAllowanceAsync() {
+    if (!checkAiOptimizationAllowance()) return false;
+    if (window.location.protocol.startsWith('http') && typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass()) {
+        let curTok = '';
+        try { curTok = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
+        if (!_dpdPassGuard.isVerified(curTok)) {
+            const srv = await _dpdPassGuard.verifyLive(curTok);
+            if (!srv || !srv.valid) {
+                const count = parseInt(localStorage.getItem('dpd_ai_opt_count') || '0', 10);
+                if (count >= 1) {
+                    if (typeof displaySubscriptionGateway === 'function') {
+                        displaySubscriptionGateway('ai', '⚠️ Could not verify your pass with the server. Please check your connection or restore your Payment ID.');
+                    }
+                    return false;
+                }
+            }
+        }
     }
     return true;
 }
@@ -2597,7 +2618,50 @@ function getCookieVal(name) {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
+const _dpdPassGuard = (function() {
+    let verifiedToken = null;
+    let inFlightToken = null;
+    let inFlightPromise = null;
+    return {
+        isVerified(tok) { return !!(tok && verifiedToken && verifiedToken === tok); },
+        markVerified(tok) { verifiedToken = tok || null; },
+        clear() { verifiedToken = null; inFlightToken = null; inFlightPromise = null; },
+        async verifyLive(tok) {
+            if (!tok) return { ok: false, valid: false };
+            if (verifiedToken && verifiedToken === tok) return { ok: true, valid: true };
+            if (!window.location.protocol.startsWith('http')) {
+                return { ok: false, valid: false, localFile: true };
+            }
+            if (inFlightToken === tok && inFlightPromise) return inFlightPromise;
+            inFlightToken = tok;
+            inFlightPromise = fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'verify_token', token: tok })
+            }).then(async r => {
+                if (!r.ok) return { ok: false, valid: false, networkError: true };
+                const d = await r.json().catch(() => null);
+                if (d && typeof d.valid === 'boolean') {
+                    if (d.valid) {
+                        verifiedToken = tok;
+                        return { ok: true, valid: true };
+                    } else {
+                        verifiedToken = null;
+                        clearPersistentPass();
+                        if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
+                        return { ok: true, valid: false };
+                    }
+                }
+                return { ok: false, valid: false, networkError: true };
+            }).catch(() => ({ ok: false, valid: false, networkError: true }))
+              .finally(() => { inFlightToken = null; inFlightPromise = null; });
+            return inFlightPromise;
+        }
+    };
+})();
+
 function clearPersistentPass() {
+    _dpdPassGuard.clear();
     try { localStorage.removeItem('dpd_pass_expiry'); localStorage.removeItem('dpd_pass_plan'); localStorage.removeItem('dpd_pass_token'); } catch(e) {}
     try { sessionStorage.removeItem('dpd_pass_expiry'); sessionStorage.removeItem('dpd_pass_plan'); sessionStorage.removeItem('dpd_pass_token'); } catch(e) {}
     try {
@@ -2616,7 +2680,7 @@ function setPersistentPass(days, plan, serverToken, customExpiry) {
     }
     const expiry = customExpiry ? parseInt(customExpiry, 10) : (Date.now() + days * 24 * 60 * 60 * 1000);
     const token = serverToken;
-    window._dpdServerTokenVerified = token;
+    _dpdPassGuard.markVerified(token);
     try { localStorage.setItem('dpd_pass_expiry', String(expiry)); } catch(e) {}
     try { localStorage.setItem('dpd_pass_plan', String(plan)); } catch(e) {}
     try { localStorage.setItem('dpd_pass_token', token); } catch(e) {}
@@ -2626,33 +2690,18 @@ function setPersistentPass(days, plan, serverToken, customExpiry) {
     try {
         if (typeof document !== 'undefined' && typeof document.cookie === 'string') {
             const ttlSec = Math.max(60, Math.ceil((expiry - Date.now()) / 1000));
-            document.cookie = 'dpd_pass_expiry=' + expiry + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
-            document.cookie = 'dpd_pass_plan=' + encodeURIComponent(String(plan)) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
-            document.cookie = 'dpd_pass_token=' + encodeURIComponent(token) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax';
+            const secFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = 'dpd_pass_expiry=' + expiry + '; max-age=' + ttlSec + '; path=/; SameSite=Lax' + secFlag;
+            document.cookie = 'dpd_pass_plan=' + encodeURIComponent(String(plan)) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax' + secFlag;
+            document.cookie = 'dpd_pass_token=' + encodeURIComponent(token) + '; max-age=' + ttlSec + '; path=/; SameSite=Lax' + secFlag;
         }
     } catch(e) {}
 }
 
 function verifyServerTokenIntegrity(token) {
     if (!token || !window.location.protocol.startsWith('http')) return;
-    if (window._dpdServerTokenVerified === token || window._dpdTokenCheckInFlight === token) return;
-    window._dpdTokenCheckInFlight = token;
-    fetch('/api/verify-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify_token', token })
-    }).then(r => r.ok ? r.json() : null).then(res => {
-        window._dpdTokenCheckInFlight = null;
-        if (res && typeof res.valid === 'boolean') {
-            if (res.valid) {
-                window._dpdServerTokenVerified = token;
-            } else {
-                clearPersistentPass();
-                window._dpdServerTokenVerified = null;
-                if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
-            }
-        }
-    }).catch(() => { window._dpdTokenCheckInFlight = null; });
+    if (_dpdPassGuard.isVerified(token)) return;
+    _dpdPassGuard.verifyLive(token);
 }
 
 function handleSubscriptionBadgeClick() {
@@ -4751,7 +4800,7 @@ function runMasterManualSyncAndGenerate() {
 
 // ADAPTIVE COUNTRY-AWARE AI SUMMARY PROMPT
 async function executeDynamicAiSummaryGeneration() {
-    if (typeof checkAiOptimizationAllowance === 'function' && !checkAiOptimizationAllowance()) return;
+    if (typeof checkAiOptimizationAllowanceAsync === 'function' && !(await checkAiOptimizationAllowanceAsync())) return;
     const t = document.getElementById('formTitle')?.value || "Professional";
     const tone = document.getElementById('formSummaryToneSelect')?.value || "Executive";
     const sk = document.getElementById('formSkillsList')?.value || "";
@@ -5099,6 +5148,7 @@ function executeMasterCompilationRenderPipeline() {
     const cs = engineState.customStyle;
     const rawHex = String(cs.accentColor || "#1e3a8a").trim();
     const hex = /^#[0-9a-fA-F]{3,8}$/.test(rawHex) ? rawHex : "#1e3a8a";
+    const safeFont = sanitizeCssFont(cs.fontFamily);
     const cfg = countryConfig[engineState.targetCountry] || countryConfig.india;
 
     // Paper size handling for US Letter vs A4
@@ -5110,8 +5160,8 @@ function executeMasterCompilationRenderPipeline() {
             sandbox.classList.remove('us-letter-canvas');
         }
 
-        // Apply dynamic font family
-        sandbox.style.fontFamily = cs.fontFamily || "system-ui, -apple-system, sans-serif";
+        // Apply dynamic font family safely
+        sandbox.style.fontFamily = safeFont;
 
         // Apply dynamic density / font-size scaling
         if (cs.fontSizeScale === 'compact') {
@@ -5690,36 +5740,23 @@ function removePhotoImage() {
 async function displaySubscriptionGateway(format = 'pdf', customMsg = '') {
     engineState.pendingExportFormat = format;
     if (checkActiveSubscriptionPass()) {
-        // Pre-export cryptographic HMAC signature check once per browser session on live hosts
+        // Fail-closed server HMAC signature verification on live HTTP/HTTPS hosts
         let curToken = '';
         try { curToken = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
-        if (window.location.protocol.startsWith('http') && curToken && window._dpdServerTokenVerified !== curToken) {
-            try {
-                const vRes = await fetch('/api/verify-payment', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'verify_token', token: curToken })
-                });
-                const vData = vRes.ok ? await vRes.json() : null;
-                if (vData && typeof vData.valid === 'boolean') {
-                    if (vData.valid) {
-                        window._dpdServerTokenVerified = curToken;
-                    } else {
-                        clearPersistentPass();
-                        window._dpdServerTokenVerified = null;
-                        if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
-                        // Proceed below to show payment modal
-                        const gateNotice = document.getElementById('gatewayDynamicNotice');
-                        if (gateNotice) {
-                            gateNotice.innerText = '⚠️ Session expired or invalid. Please pay ₹39/₹99 or restore your valid Payment ID.';
-                            gateNotice.classList.remove('hidden');
-                        }
-                        if (typeof selectSubscriptionPlan === 'function') selectSubscriptionPlan(39);
-                        document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
-                        return;
-                    }
+        if (window.location.protocol.startsWith('http')) {
+            const srv = await _dpdPassGuard.verifyLive(curToken);
+            if (!srv || !srv.valid) {
+                const gateNotice = document.getElementById('gatewayDynamicNotice');
+                if (gateNotice) {
+                    gateNotice.innerText = (srv && srv.networkError)
+                        ? '⚠️ Unable to verify your subscription with our server. Check your internet connection and try again.'
+                        : '⚠️ Session expired or invalid. Please pay ₹39/₹99 or restore your valid Payment ID.';
+                    gateNotice.classList.remove('hidden');
                 }
-            } catch(e) {}
+                if (typeof selectSubscriptionPlan === 'function') selectSubscriptionPlan(39);
+                document.getElementById('subscriptionModalGate')?.classList.remove('hidden');
+                return;
+            }
         }
         if (format === 'pdf' || format === 'word' || format === 'docx') {
             dpdSmartPrint(); 
@@ -5839,18 +5876,6 @@ async function autoVerifyRecentCheckoutFromModal() {
     if (btn) { btn.innerHTML = origText; btn.disabled = false; }
 }
 
-async function sha256Hex(str) {
-    if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
-        try {
-            const buffer = new TextEncoder().encode(str);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch(e) {}
-    }
-    return '';
-}
-
 async function verifyPaymentAndActivate() {
     const rawInput = (document.getElementById('paymentIdInput')?.value || '').trim();
     if (!rawInput) { showVerifyError('Please paste your Payment ID or Passcode.'); return; }
@@ -5958,7 +5983,11 @@ async function verifyEmailPhoneRestore() {
 }
 
 function showVerifyError(msg) { const el = document.getElementById('verifyError'); if(el) { el.innerText = msg; el.classList.remove('hidden'); } }
-function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function sanitizeCssFont(f) {
+    const clean = String(f || '').replace(/[<>{};\\]/g, '').trim();
+    return clean && clean.length <= 120 ? clean : 'system-ui, -apple-system, sans-serif';
+}
 
 let dpdPrintTipShownThisSession = false;
 function showPrintTipThenPrint(afterDelayMs, printFn) {
@@ -6078,8 +6107,8 @@ async function executeAIAtsAnalysis() {
             
             // RENDER INTERACTIVE 1-CLICK ADD CHIPS
             const chipsHTML = missingList.map(skill => {
-                const safeSkill = esc(skill.trim());
-                return `<button type="button" onclick="addMissingSkillChip('${safeSkill.replace(/'/g, "\\'")}', this)" class="inline-flex items-center gap-1 bg-indigo-900/80 hover:bg-indigo-700 text-indigo-200 border border-indigo-500/50 text-[11px] px-2.5 py-1 rounded-lg font-bold transition-all transform active:scale-95 shadow-sm cursor-pointer">
+                const safeSkill = esc(String(skill || '').trim());
+                return `<button type="button" data-skill="${safeSkill}" onclick="addMissingSkillChip(this.dataset.skill, this)" class="inline-flex items-center gap-1 bg-indigo-900/80 hover:bg-indigo-700 text-indigo-200 border border-indigo-500/50 text-[11px] px-2.5 py-1 rounded-lg font-bold transition-all transform active:scale-95 shadow-sm cursor-pointer">
                     <span>＋</span> Add ${safeSkill}
                 </button>`;
             }).join(' ');
@@ -6229,6 +6258,11 @@ function printCoverLetter() {
     const text = document.getElementById('coverLetterTextOutput')?.value || "";
     if (!text) return;
     const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+        alert('Popup blocked. Please allow popups in your browser to print or save as PDF.');
+        return;
+    }
+    printWindow.opener = null;
     printWindow.document.write(`
         <html><head><title>Cover Letter</title>
         <style>body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; color: #1e293b; line-height: 1.5; font-size: 11pt; } p { margin-bottom: 14pt; text-align: justify; white-space: pre-line; }</style>
@@ -6240,7 +6274,7 @@ function printCoverLetter() {
 // 8. ADAPTIVE AI WORK EXPERIENCE REWRITING
 // ========================================================
 async function executeDynamicAiExperienceGeneration(idx) {
-    if (typeof checkAiOptimizationAllowance === 'function' && !checkAiOptimizationAllowance()) return;
+    if (typeof checkAiOptimizationAllowanceAsync === 'function' && !(await checkAiOptimizationAllowanceAsync())) return;
     const exp = engineState.experience[idx];
     const targetTitle = document.getElementById('formTitle')?.value || "Professional";
     const targetSkills = document.getElementById('formSkillsList')?.value || "";
@@ -6430,6 +6464,14 @@ function downloadFreeWatermarkedPreview() {
 }
 
 function dpdSmartPrint() { 
+    if (window.location.protocol.startsWith('http')) {
+        let curTok = '';
+        try { curTok = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
+        if (!checkActiveSubscriptionPass() || !_dpdPassGuard.isVerified(curTok)) {
+            displaySubscriptionGateway(engineState.pendingExportFormat || 'pdf');
+            return;
+        }
+    }
     const originalTitle = document.title;
     const userName = document.getElementById('formName') ? document.getElementById('formName').value.trim() : "";
     document.title = (userName ? (userName.replace(/\s+/g, '_') + "_Resume") : "ATS_Approved_Resume") + ".pdf";
@@ -6438,8 +6480,9 @@ function dpdSmartPrint() {
     
     if (engineState.pendingExportFormat === 'word') {
         const wCs = engineState.customStyle || {};
-        const hex = wCs.accentColor || "#1e3a8a";
-        const font = wCs.fontFamily || "'Segoe UI', Arial, sans-serif";
+        const rawW = String(wCs.accentColor || "#1e3a8a").trim();
+        const hex = /^#[0-9a-fA-F]{3,8}$/.test(rawW) ? rawW : "#1e3a8a";
+        const font = sanitizeCssFont(wCs.fontFamily || "'Segoe UI', Arial, sans-serif");
         const isShadedBar = wCs.headingStyle === 'shaded-bar';
         const isModernUnderline = wCs.headingStyle === 'modern-underline';
         const isCenteredHdr = (wCs.headerStyle === 'centered' || wCs.headerStyle === 'executive-split');
@@ -7194,6 +7237,8 @@ window.onload = async function() {
             try { localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
         }
 
+        let verifiedInterviewToken = null;
+
         window.openInterviewPrepStudio = async function() {
             // Strictly require active paid pass (Weekly ₹39, Monthly ₹99, or Owner VIP)
             const hasLocalPass = (typeof checkActiveSubscriptionPass === 'function' && checkActiveSubscriptionPass());
@@ -7204,28 +7249,40 @@ window.onload = async function() {
                 return;
             }
 
-            // Verify server HMAC signature once per session on live HTTP/HTTPS hosts
+            // Fail-closed server HMAC signature check on live HTTP/HTTPS hosts (private closure prevents DevTools bypass)
             let curTok = '';
             try { curTok = localStorage.getItem('dpd_pass_token') || getCookieVal('dpd_pass_token') || ''; } catch(e) {}
-            if (window.location.protocol.startsWith('http') && curTok && window._dpdServerTokenVerified !== curTok) {
-                try {
-                    const vRes = await fetch('/api/verify-payment', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'verify_token', token: curTok })
-                    });
-                    const vData = vRes.ok ? await vRes.json() : null;
-                    if (vData && typeof vData.valid === 'boolean') {
-                        if (vData.valid) {
-                            window._dpdServerTokenVerified = curTok;
-                        } else {
+            if (window.location.protocol.startsWith('http')) {
+                if (!curTok) {
+                    if (typeof clearPersistentPass === 'function') clearPersistentPass();
+                    if (typeof displaySubscriptionGateway === 'function') displaySubscriptionGateway('pdf', '⚠️ Active pass required to access Interview Prep.');
+                    return;
+                }
+                if (verifiedInterviewToken !== curTok) {
+                    try {
+                        const vRes = await fetch('/api/verify-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'verify_token', token: curTok })
+                        });
+                        const vData = vRes.ok ? await vRes.json() : null;
+                        if (vRes.ok && vData && vData.valid === true) {
+                            verifiedInterviewToken = curTok;
+                        } else if (vData && vData.valid === false) {
+                            verifiedInterviewToken = null;
                             if (typeof clearPersistentPass === 'function') clearPersistentPass();
                             if (typeof renderSubscriptionStatusIndicator === 'function') renderSubscriptionStatusIndicator();
                             if (typeof displaySubscriptionGateway === 'function') displaySubscriptionGateway('pdf', '⚠️ Session invalid or expired. Unlock ₹39/₹99 Pass to access Interview Prep.');
                             return;
+                        } else {
+                            if (typeof displaySubscriptionGateway === 'function') displaySubscriptionGateway('pdf', '⚠️ Unable to verify subscription pass with server. Check internet connection and try again.');
+                            return;
                         }
+                    } catch(e) {
+                        if (typeof displaySubscriptionGateway === 'function') displaySubscriptionGateway('pdf', '⚠️ Unable to verify subscription pass with server. Check internet connection and try again.');
+                        return;
                     }
-                } catch(e) {}
+                }
             }
 
             const role = (document.getElementById('formTitle')?.value || engineState?.personal?.title || 'Target Role').trim();
