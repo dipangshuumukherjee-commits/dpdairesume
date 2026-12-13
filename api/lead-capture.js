@@ -67,12 +67,66 @@ function buildChecklistEmailHtml(name, role) {
 </html>`;
 }
 
+const LEAD_WINDOW_MS = 10 * 60 * 1000;
+const MAX_LEADS_PER_IP = 10;
+const leadRateStore = new Map();
+
+function getClientIp(req) {
+    const xff = (req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '';
+    if (xff) return String(xff).split(',')[0].trim();
+    return (req.socket && req.socket.remoteAddress) ? String(req.socket.remoteAddress) : 'unknown';
+}
+
+function checkAndTrackLeadLimit(ip) {
+    const now = Date.now();
+    if (leadRateStore.size > 500) {
+        for (const [k, v] of leadRateStore.entries()) {
+            if (!v || now - v.windowStart > LEAD_WINDOW_MS) leadRateStore.delete(k);
+        }
+    }
+    const rec = leadRateStore.get(ip);
+    if (!rec || now - rec.windowStart > LEAD_WINDOW_MS) {
+        leadRateStore.set(ip, { count: 1, windowStart: now });
+        return false;
+    }
+    if (rec.count >= MAX_LEADS_PER_IP) return true;
+    rec.count += 1;
+    return false;
+}
+
+function isAllowedOrigin(origin) {
+    if (!origin) return true;
+    try {
+        const h = new URL(origin).hostname.toLowerCase();
+        return h === 'dpdai-resume.vercel.app' || h.endsWith('.vercel.app') || h === 'localhost' || h === '127.0.0.1';
+    } catch (e) {
+        return false;
+    }
+}
+
 module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    const reqOrigin = (req.headers && req.headers.origin) ? String(req.headers.origin) : '';
+    if (!isAllowedOrigin(reqOrigin)) {
+        return res.status(403).json({ success: false, message: 'Forbidden origin' });
+    }
+    if (reqOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    }
 
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'POST') return res.status(405).json({ success: false, message: 'Method not allowed' });
+
+    const clientIp = getClientIp(req);
+    if (checkAndTrackLeadLimit(clientIp)) {
+        return res.status(429).json({ success: false, message: 'Too many submissions. Please try again later.' });
+    }
 
     let body = req.body;
     if (typeof body === 'string') {
@@ -85,8 +139,10 @@ module.exports = async function handler(req, res) {
     const role = String(body.role || 'Job Seeker').trim().slice(0, 140);
     const score = String(body.score || 'N/A').trim().slice(0, 40);
 
-    if (!contact) {
-        return res.status(400).json({ success: false, message: 'Contact (email or WhatsApp) is required.' });
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    const phoneDigits = contact.replace(/\D/g, '');
+    if (!contact || (!isEmail && phoneDigits.length < 7)) {
+        return res.status(400).json({ success: false, message: 'A valid Email or phone number is required.' });
     }
 
     const tasks = [];
