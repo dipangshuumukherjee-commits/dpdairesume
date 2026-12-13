@@ -22,6 +22,61 @@ const crypto = require('crypto');
  */
 
 const DEFAULT_PROTECTED_OWNER_EMAILS = ['dipangshu.20@gmail.com'];
+const FAIL_WINDOW_MS = 10 * 60 * 1000;
+const MAX_FAILED_ATTEMPTS_PER_IP = 15;
+const ipFailureStore = new Map();
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function getClientIp(req) {
+    const xff = (req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '';
+    if (xff) return String(xff).split(',')[0].trim();
+    return (req.socket && req.socket.remoteAddress) ? String(req.socket.remoteAddress) : 'unknown';
+}
+
+function isIpRateLimited(ip) {
+    const now = Date.now();
+    if (ipFailureStore.size > 500) {
+        for (const [k, v] of ipFailureStore.entries()) {
+            if (!v || now - v.windowStart > FAIL_WINDOW_MS) ipFailureStore.delete(k);
+        }
+    }
+    const rec = ipFailureStore.get(ip);
+    if (!rec) return false;
+    if (now - rec.windowStart > FAIL_WINDOW_MS) {
+        ipFailureStore.delete(ip);
+        return false;
+    }
+    return rec.count >= MAX_FAILED_ATTEMPTS_PER_IP;
+}
+
+function recordFailedAttempt(ip) {
+    const now = Date.now();
+    const rec = ipFailureStore.get(ip);
+    if (!rec || now - rec.windowStart > FAIL_WINDOW_MS) {
+        ipFailureStore.set(ip, { count: 1, windowStart: now });
+    } else {
+        rec.count += 1;
+    }
+}
+
+function isAllowedOrigin(origin) {
+    if (!origin) return true; // Same-origin / non-browser requests omit Origin or match host
+    try {
+        const u = new URL(origin);
+        const h = u.hostname.toLowerCase();
+        return (
+            h === 'dpdai-resume.vercel.app' ||
+            h.endsWith('.vercel.app') ||
+            h === 'localhost' ||
+            h === '127.0.0.1'
+        );
+    } catch (e) {
+        return false;
+    }
+}
 
 function getEnv(names) {
     for (const n of names) {
@@ -161,6 +216,19 @@ function buildPassFromPayment(paymentObj, signingSecret) {
 module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+
+    const reqOrigin = (req.headers && req.headers.origin) ? String(req.headers.origin) : '';
+    if (!isAllowedOrigin(reqOrigin)) {
+        return res.status(403).json({ success: false, message: 'Forbidden origin' });
+    }
+    if (reqOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    }
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
@@ -168,6 +236,8 @@ module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ success: false, message: 'Method not allowed' });
     }
+
+    const clientIp = getClientIp(req);
 
     let body = req.body;
     if (typeof body === 'string') {
@@ -187,6 +257,14 @@ module.exports = async function handler(req, res) {
         }
         const check = verifyPassToken(body.token, signingSecret);
         return res.status(200).json(check);
+    }
+
+    // Rate-limit activation, restore & VIP passcode checks against brute-force guessing
+    if (isIpRateLimited(clientIp)) {
+        return res.status(429).json({
+            success: false,
+            message: 'Too many failed verification attempts. Please wait 10 minutes before trying again.'
+        });
     }
 
     const rawInput = String(body.passcode || body.paymentId || body.plinkId || '').trim();
@@ -220,23 +298,30 @@ module.exports = async function handler(req, res) {
 
     const authHeader = 'Basic ' + Buffer.from(`${rzpKeyId}:${rzpKeySecret}`).toString('base64');
 
-    // 3. Single-Use Automatic Post-Redirect Checkout Match
+    // 3. Single-Use Automatic Post-Redirect Checkout Match (Strict 2-Factor Identity Guard)
     if (body.action === 'verify_recent_checkout') {
         try {
             const startedAtMs = Number(body.startedAt || 0);
-            if (!startedAtMs || Date.now() - startedAtMs > 20 * 60 * 1000) {
+            if (!startedAtMs || startedAtMs > Date.now() + 60000 || Date.now() - startedAtMs > 20 * 60 * 1000) {
                 return res.status(400).json({
                     success: false,
                     message: 'Checkout session timed out. Please verify using your Payment ID (pay_...) or 1-Time Email + Phone restore.'
                 });
             }
 
-            const fromUnix = Math.max(0, Math.floor((startedAtMs - 90000) / 1000));
             const targetEmail = String(body.email || '').trim().toLowerCase();
             const targetPhone = normalizePhone10(body.mobile || '');
-            const requestedPlan = Number(body.plan || 0);
-            const minPaise = requestedPlan === 99 ? 9900 : 3900;
 
+            // SECURITY: Require BOTH Checkout Email AND 10-digit Mobile to prevent anonymous payment theft
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail) || !targetPhone) {
+                return res.status(404).json({
+                    success: false,
+                    pending: true,
+                    message: 'Enter your Razorpay pay_... Receipt ID or BOTH Checkout Email + 10-digit Mobile below to unlock your pass.'
+                });
+            }
+
+            const fromUnix = Math.max(0, Math.floor((startedAtMs - 90000) / 1000));
             const rzpRes = await fetch(`https://api.razorpay.com/v1/payments?from=${fromUnix}&count=20`, {
                 method: 'GET',
                 headers: { Authorization: authHeader }
@@ -246,53 +331,24 @@ module.exports = async function handler(req, res) {
                 return res.status(400).json({ success: false, message: 'Could not query recent Razorpay payments.' });
             }
 
-            // ONLY consider unclaimed captured payments >= ₹39
-            const unclaimedPaid = listData.items.filter(p => {
+            // ONLY match unclaimed captured payments where BOTH Email AND 10-digit Mobile match!
+            const match = listData.items.find(p => {
                 const notes = getNotesObj(p);
-                return (
-                    (p.status === 'captured' || p.status === 'authorized') &&
-                    Number(p.amount || 0) >= 3900 &&
-                    !notes.dpd_auto_claimed
-                );
-            });
-
-            // Never allow anonymous auto-claim to grab a protected owner email payment unless BOTH email & phone match
-            const safePool = unclaimedPaid.filter(p => {
+                if (p.status !== 'captured' && p.status !== 'authorized') return false;
+                if (Number(p.amount || 0) < 3900) return false;
+                if (notes.dpd_auto_claimed) return false;
                 const pEmail = String(p.email || '').trim().toLowerCase();
-                if (protectedEmails.includes(pEmail)) {
-                    const pPhone = normalizePhone10(p.contact || '');
-                    return !!(targetEmail && targetPhone && pEmail === targetEmail && pPhone === targetPhone);
-                }
-                return true;
+                const pPhone = normalizePhone10(p.contact || '');
+                return pEmail === targetEmail && pPhone === targetPhone;
             });
 
-            let match = null;
-            if (targetEmail && targetPhone) {
-                match = safePool.find(p =>
-                    String(p.email || '').trim().toLowerCase() === targetEmail &&
-                    normalizePhone10(p.contact || '') === targetPhone
-                );
-            }
-            if (!match && (targetEmail || targetPhone)) {
-                match = safePool.find(p => {
-                    const pEmail = String(p.email || '').trim().toLowerCase();
-                    const pPhone = normalizePhone10(p.contact || '');
-                    return (targetEmail && pEmail === targetEmail) || (targetPhone && pPhone === targetPhone);
-                });
-            }
             if (!match) {
-                const strictWindowSec = Math.floor((startedAtMs - 15000) / 1000);
-                match = safePool.find(p =>
-                    Number(p.created_at || 0) >= strictWindowSec &&
-                    Number(p.amount || 0) >= minPaise
-                );
-            }
-
-            if (!match) {
+                recordFailedAttempt(clientIp);
+                await sleep(350);
                 return res.status(404).json({
                     success: false,
                     pending: true,
-                    message: 'Recent payment not yet detected. Use your pay_... ID or 1-Time Email + Phone restore below.'
+                    message: 'Recent payment not yet detected for that Email & Mobile. Use your pay_... ID or 1-Time Email + Phone restore below.'
                 });
             }
 
@@ -356,6 +412,8 @@ module.exports = async function handler(req, res) {
             });
 
             if (!matches.length) {
+                recordFailedAttempt(clientIp);
+                await sleep(400);
                 return res.status(404).json({
                     success: false,
                     message: 'No active payment found where BOTH Email and Mobile number match. Double-check your Razorpay receipt details or enter your pay_... Payment ID.'
@@ -402,6 +460,8 @@ module.exports = async function handler(req, res) {
     const isPlinkId = /^plink_[a-zA-Z0-9_-]{8,32}$/i.test(rawInput);
 
     if (!isPaymentId && !isPlinkId) {
+        recordFailedAttempt(clientIp);
+        await sleep(450);
         return res.status(401).json({
             success: false,
             message: 'Please enter a valid Razorpay Payment ID starting with "pay_", or use the 1-Time Email + Phone restore option below.'
@@ -417,6 +477,8 @@ module.exports = async function handler(req, res) {
             });
             const rzpData = await rzpRes.json();
             if (!rzpRes.ok || rzpData.error) {
+                recordFailedAttempt(clientIp);
+                await sleep(350);
                 return res.status(400).json({
                     success: false,
                     message: rzpData?.error?.description || 'Invalid Razorpay Payment ID.'
@@ -456,7 +518,7 @@ module.exports = async function handler(req, res) {
             return res.status(200).json(result.payload);
         }
 
-        // 6B. Verify exact plink_... ID
+        // 6B. Verify exact plink_... ID (resolve underlying pay_... transaction when available)
         if (isPlinkId) {
             const rzpRes = await fetch(`https://api.razorpay.com/v1/payment_links/${encodeURIComponent(rawInput)}`, {
                 method: 'GET',
@@ -464,6 +526,8 @@ module.exports = async function handler(req, res) {
             });
             const rzpData = await rzpRes.json();
             if (!rzpRes.ok || rzpData.error) {
+                recordFailedAttempt(clientIp);
+                await sleep(350);
                 return res.status(400).json({
                     success: false,
                     message: rzpData?.error?.description || 'Payment Link not found on Razorpay.'
@@ -475,6 +539,36 @@ module.exports = async function handler(req, res) {
                     message: `Payment status is "${rzpData.status}". Complete payment first.`
                 });
             }
+
+            // Resolve latest captured payment inside payment link so exact timestamp & restore cap apply
+            const plinkPayments = Array.isArray(rzpData.payments) ? rzpData.payments : [];
+            const latestPlinkPay = plinkPayments.find(p => p && p.payment_id && (p.status === 'captured' || p.status === 'authorized')) || plinkPayments[0];
+            if (latestPlinkPay && latestPlinkPay.payment_id) {
+                const pRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(latestPlinkPay.payment_id)}`, {
+                    method: 'GET',
+                    headers: { Authorization: authHeader }
+                });
+                const pData = await pRes.json();
+                if (pRes.ok && pData && !pData.error && (pData.status === 'captured' || pData.status === 'authorized')) {
+                    const pNotes = getNotesObj(pData);
+                    const pRestoreCount = Number(pNotes.dpd_payid_restores || 0);
+                    if (!body.isRedirectCallback && pRestoreCount >= 3) {
+                        return res.status(403).json({
+                            success: false,
+                            message: 'Maximum manual device restores (3) reached for this payment.'
+                        });
+                    }
+                    const pResult = buildPassFromPayment(pData, signingSecret);
+                    if (!pResult.ok) return res.status(pResult.status).json({ success: false, message: pResult.message });
+                    if (!body.isRedirectCallback) {
+                        await patchRazorpayPaymentNotes(pData.id, authHeader, { ...pNotes, dpd_payid_restores: String(pRestoreCount + 1) });
+                    } else if (!pNotes.dpd_auto_claimed) {
+                        await patchRazorpayPaymentNotes(pData.id, authHeader, { ...pNotes, dpd_auto_claimed: String(Date.now()) });
+                    }
+                    return res.status(200).json(pResult.payload);
+                }
+            }
+
             const result = buildPassFromPayment(rzpData, signingSecret);
             if (!result.ok) return res.status(result.status).json({ success: false, message: result.message });
             return res.status(200).json(result.payload);
