@@ -3605,7 +3605,15 @@ function stripCodeFences(value) { return value.replace(/```(?:json)?\s*/gi, '').
 function extractJsonFromText(str) {
     if (!str || typeof str !== 'string') return null;
     let clean = str.replace(/```(?:json)?\s*/gi, '').replace(/\s*```$/gi, '').trim();
+    const firstBracket = clean.indexOf('[');
     const firstBrace = clean.indexOf('{');
+    // If outermost JSON structure is an Array [...], parse the array first
+    if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+        const lastBracket = clean.lastIndexOf(']');
+        if (lastBracket > firstBracket) {
+            try { return JSON.parse(clean.substring(firstBracket, lastBracket + 1)); } catch(e) {}
+        }
+    }
     const lastBrace = clean.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
         const candidate = clean.substring(firstBrace, lastBrace + 1);
@@ -7299,8 +7307,12 @@ window.onload = async function() {
 
             document.getElementById('dpdInterviewPrepModal')?.classList.remove('hidden');
 
+            const industry = indSelect?.value || 'Management & General Corporate';
+            const focus = document.getElementById('interviewRoundSelect')?.value || 'All Rounds (HR + Technical + Resume)';
+            const curSig = computeInterviewSignature(role, industry, focus, skills, jd);
+
             const stored = loadTrackerState();
-            if (Array.isArray(stored.items) && stored.items.length >= 30 && stored.role === role) {
+            if (Array.isArray(stored.items) && stored.items.length >= 30 && stored.signature === curSig) {
                 if (!stored.currentPage) stored.currentPage = 1;
                 renderInterviewQaCards(stored);
             } else {
@@ -7312,211 +7324,404 @@ window.onload = async function() {
             document.getElementById('dpdInterviewPrepModal')?.classList.add('hidden');
         };
 
-        function buildSmartFallback30QA(role, industry, focus, skillsList, expList, projList) {
-            const s1 = skillsList[0] || 'Core Domain Tools';
-            const s2 = skillsList[1] || 'Process Optimization';
-            const s3 = skillsList[2] || 'Reporting & Analytics';
-            const s4 = skillsList[3] || 'Cross-Functional Execution';
-            const s5 = skillsList[4] || 'Quality Assurance';
-            const validExps = (expList || []).filter(e => e && (e.role || e.company));
-            const exp1 = validExps[0] || { role: role, company: 'your recent organization', dates: 'most recent role' };
-            const exp2 = validExps[1] || { role: 'your earlier role', company: 'your prior team', dates: 'earlier experience' };
-            const validProjs = (projList || []).filter(p => p && p.title);
-            const proj1 = validProjs[0] || { title: 'your primary portfolio project', tools: s1 };
-            const proj2 = validProjs[1] || { title: 'a cross-team workflow improvement', tools: s2 };
+        function cleanShortRole(rawRole) {
+            const r = String(rawRole || 'Target Role').trim();
+            const stripped = r.replace(/\s*\|\s*(?:experienced|proficient|skilled|expertise)\s+in\b[\s\S]*/i, '').trim();
+            const parts = stripped.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean);
+            const compact = (parts.slice(0, 2).join(' / ') || stripped || r).trim();
+            return compact.length > 56 ? (parts[0] || compact.slice(0, 52).trim()) : compact;
+        }
 
-            // Ordered strictly: Most Common Screening First (Q1-Q5) -> Resume Deep-Dive (Q6-Q10) -> Technical (Q11-Q15) -> Industry Scenarios (Q16-Q20) -> STAR Behavioral (Q21-Q25) -> Leadership & Closing (Q26-Q30)
+        function extractEffectiveSkills(role, rawSkillsText, expList, projList, summaryText, jdText) {
+            const out = [];
+            const seen = new Set();
+            const normalizeSkillCasing = (str) => {
+                if (/^sql$/i.test(str)) return 'SQL';
+                if (/^power\s*bi$/i.test(str)) return 'Power BI';
+                if (/^advanced\s*excel$/i.test(str)) return 'Advanced Excel';
+                if (/^erp$/i.test(str)) return 'ERP';
+                if (/^sap$/i.test(str)) return 'SAP';
+                if (/^aws$/i.test(str)) return 'AWS';
+                if (/^etl$/i.test(str)) return 'ETL';
+                if (/^dax$/i.test(str)) return 'DAX';
+                if (/^mis$/i.test(str)) return 'MIS';
+                if (/^crm$/i.test(str)) return 'CRM';
+                if (/^seo$/i.test(str)) return 'SEO';
+                return str;
+            };
+            const pushSkill = (s) => {
+                const rawClean = String(s || '').replace(/^[•\-*\s]+|[\s.]+$/g, '').trim();
+                const clean = normalizeSkillCasing(rawClean);
+                if (!clean || clean.length < 2 || clean.length > 42) return;
+                const key = clean.toLowerCase();
+                if (/^(and|or|in|with|experienced|proficient|skilled|years|strong|good)$/i.test(key)) return;
+                if (!seen.has(key)) { seen.add(key); out.push(clean); }
+            };
+
+            String(rawSkillsText || '').split(/[,|\n]/).forEach(pushSkill);
+            (engineState?.skills || []).forEach(pushSkill);
+
+            // Also parse "Experienced in X, Y and Z" inside role headline
+            const expInMatch = String(role || '').match(/(?:experienced|proficient|skilled)\s+in\s+([^|]+)/i);
+            if (expInMatch && expInMatch[1]) {
+                expInMatch[1].split(/,|\band\b|&/i).forEach(pushSkill);
+            }
+
+            // Extract tools/skills mentioned in projects & full text blob
+            (projList || []).forEach(p => {
+                if (p && p.tools) String(p.tools).split(/[,|]/).forEach(pushSkill);
+            });
+
+            const fullBlob = [
+                role,
+                summaryText,
+                jdText,
+                (expList || []).map(e => `${e?.role || ''} ${e?.duties || ''}`).join(' '),
+                (projList || []).map(p => `${p?.title || ''} ${p?.tools || ''} ${p?.description || ''}`).join(' ')
+            ].join(' ');
+
+            const catalog = [
+                ['SQL', /\bsql\b|mysql|postgresql|t-sql|pl\/sql/i],
+                ['Power BI', /\bpower\s*bi\b|\bdax\b/i],
+                ['Advanced Excel', /\badvanced\s*excel\b|power\s*query|\bxlookup\b|\bvlookup\b|\bexcel\b/i],
+                ['ERP Systems', /\berp\b|\bsap\b|\boracle\b/i],
+                ['Inventory Management', /\binventory\b|\bstock\b|\bfifo\b|\blifo\b|\bstore\b|\bkardex\b/i],
+                ['Data Analytics', /\bdata\s*analyt|\bbusiness\s*intelligence|\bdata\s*clean|\betl\b/i],
+                ['MIS Reporting', /\bmis\b|\breporting\b|\bkpi\s*dashboard/i],
+                ['Python', /\bpython\b|\bpandas\b|\bnumpy\b/i],
+                ['Tableau', /\btableau\b/i],
+                ['Supply Chain & Procurement', /\bsupply\s*chain\b|\bprocurement\b|\bpurchase\s*order|\bvendor\b/i],
+                ['Tally / Accounting', /\btally\b|\bgst\b|\bfinancial\b|\baccount|\bledger\b|\bbalance\s*sheet\b/i],
+                ['React / Frontend', /\breact\b|\bjavascript\b|\btypescript\b|\bhtml|\bcss/i],
+                ['Node.js / Backend APIs', /\bnode\.?js\b|\brest\s*api\b|\bjava\b|\bspring/i],
+                ['Cloud & DevOps', /\baws\b|\bazure\b|\bgcp\b|\bdocker\b|\bkubernetes/i],
+                ['CRM & Sales Growth', /\bcrm\b|\bsalesforce\b|\blead\s*gen|\bseo\b|\bb2b\b/i],
+                ['HR & Talent Ops', /\brecruit|\bpayroll\b|\bonboarding\b|\bhris\b/i]
+            ];
+            catalog.forEach(([label, re]) => {
+                if (re.test(fullBlob)) pushSkill(label);
+            });
+
+            if (out.length === 0) {
+                return ['Operational Workflows', 'KPI Reporting', 'Process Automation', 'Stakeholder Alignment', 'Quality Audits'];
+            }
+            return out.slice(0, 14);
+        }
+
+        function computeInterviewSignature(role, industry, focus, skillsRaw, jd) {
+            const exps = (engineState?.experience || []).filter(e => e && (e.company || e.role || e.duties)).slice(0, 4)
+                .map(e => `${e.company}|${e.role}|${e.dates}|${(e.duties || '').slice(0, 200)}`).join('~');
+            const projs = (engineState?.projects || []).filter(p => p && (p.title || p.description)).slice(0, 3)
+                .map(p => `${p.title}|${p.tools}|${(p.description || '').slice(0, 140)}`).join('~');
+            const sum = (document.getElementById('formSummary')?.value || engineState?.summary || '').trim().slice(0, 240);
+            const raw = `${role}::${industry}::${focus}::${skillsRaw}::${sum}::${exps}::${projs}::${jd.slice(0, 240)}`;
+            let h = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+                h ^= raw.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return String(h >>> 0) + '_' + raw.length;
+        }
+
+        function firstBulletSnippet(duties, fallback) {
+            const lines = String(duties || '').split('\n').map(l => l.replace(/^[•\-*\s]+/, '').trim()).filter(l => l.length > 15);
+            return lines[0] || fallback;
+        }
+
+        function getSkillSpecificTechnicalItems(shortRole, industry, skillsList, companyName) {
+            const blob = skillsList.join(' ').toLowerCase();
+            const techItems = [];
+            if (/\bsql\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • SQL',
+                    question: `How do you write an efficient SQL query to detect duplicate stock entries, missing transactions, or daily inventory variance across large operational tables?`,
+                    whyAsked: 'Tests practical SQL query design (JOINs, CTEs, window functions, and aggregation) used in real analytics teams.',
+                    modelAnswer: `I wrap the cleaned base join in a CTE, deduplicate transaction IDs using ROW_NUMBER() OVER (PARTITION BY txn_id ORDER BY updated_at DESC), and then compare expected opening-plus-receipts minus issues against closing stock using LEFT JOIN and COALESCE so zero mismatches slip into management dashboards.`
+                });
+            }
+            if (/\bpower\s*bi\b|\bdax\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • Power BI',
+                    question: `In Power BI, when a report slows down or totals appear wrong in a matrix visual, how do you model relationships and write DAX measures like Month-over-Month variance?`,
+                    whyAsked: 'Separates true BI developers (Star Schema + DAX evaluation context) from basic drag-and-drop users.',
+                    modelAnswer: `I build a strict Star Schema with a dedicated Date table and single-direction one-to-many relationships from dimensions to fact tables. For KPIs like MoM variance, I use DIVIDE([Current Period] - CALCULATE([Current Period], DATEADD('Calendar'[Date], -1, MONTH)), CALCULATE([Current Period], DATEADD('Calendar'[Date], -1, MONTH))) and remove unused high-cardinality columns in Power Query before publishing.`
+                });
+            }
+            if (/\bexcel\b|\badvanced excel\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • Advanced Excel',
+                    question: `How do you automate recurring MIS/reconciliation Excel workbooks so you don't waste hours doing manual VLOOKUPs and copy-paste cleanup every week?`,
+                    whyAsked: 'Evaluates real productivity engineering using Power Query, XLOOKUP, Pivot tables, and structured validation.',
+                    modelAnswer: `Instead of manual sheet cleanup, I connect Power Query directly to raw ERP/CSV exports to standardize headers, trim spaces, split merged codes, and filter nulls automatically. Then I load cleanly into a structured Excel Data Model with XLOOKUP/SUMIFS audit checks, so refreshing a 50-MB monthly file takes one click and ~10 seconds.`
+                });
+            }
+            if (/\berp\b|\bsap\b|\boracle\b|\binventory\b|\bsupply\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • ERP & Inventory',
+                    question: `When physical bin counts at a project store don't match the ERP ledger balance, what exact root-cause steps do you run before posting an adjustment?`,
+                    whyAsked: 'Critical ERP control check verifying GRN, Material Issue Note (MIN), return-to-store, and FIFO reconciliation discipline.',
+                    modelAnswer: `First, I freeze variance adjustments and audit unposted GRNs, open Goods-in-Transit entries, and pending Material Issue Notes for the SKU in the ERP ledger. Next, I cross-check unit-of-measure conversions (e.g., Kg vs. MT or Nos vs. Boxes) and physical bin cards at ${companyName}, documenting approved root causes before any reconciliation entry is signed off.`
+                });
+            }
+            if (/\bpython\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • Python',
+                    question: `How do you use Python and Pandas to clean inconsistent CSV/ERP extracts before feeding them into reporting dashboards?`,
+                    whyAsked: 'Checks scriptable data hygiene and reproducible ETL thinking.',
+                    modelAnswer: `I load raw exports into Pandas with explicit dtype definitions so leading-zero codes aren't corrupted, normalize column names and dates with pd.to_datetime(errors='coerce'), assert non-null primary keys, log rejected rows to an exception CSV for ops review, and export a verified parquet/CSV ready for BI ingestion.`
+                });
+            }
+            if (/\btally\b|\baccount|\bfinanc|\bgst\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • Finance & Controls',
+                    question: `Walk me through your month-end GST/ledger reconciliation checklist when vendor invoices and ERP bookings don't tie out.`,
+                    whyAsked: 'Tests accounting precision, GSTR-2B matching, and audit trail readiness.',
+                    modelAnswer: `I extract vendor-wise purchase registers and match invoice numbers, dates, and tax amounts against portal returns using unique composite keys. Any timing differences or credit notes are flagged in an aging tracker with vendor follow-up owners so zero ineligible ITC is claimed before close.`
+                });
+            }
+            if (/\breact\b|\bnode\b|\bjavascript\b|\bsoftware\b|\baws\b/.test(blob)) {
+                techItems.push({
+                    category: '3. Technical • Engineering',
+                    question: `How do you diagnose a slow API endpoint or UI bottleneck in production without guessing or disrupting live users?`,
+                    whyAsked: 'Assesses systematic observability, profiling, and safe production rollout skills.',
+                    modelAnswer: `I reproduce the latency metric using structured logs and APM traces to separate database query time from serialization/network overhead. Once I isolate an unindexed query or N+1 loop, I validate the fix with EXPLAIN ANALYZE and load tests in staging before shipping behind a reversible deploy.`
+                });
+            }
+            return techItems;
+        }
+
+        function buildSmartFallback30QA(role, industry, focus, skillsList, expList, projList, summaryText) {
+            const shortRole = cleanShortRole(role);
+            const s1 = skillsList[0] || 'Data Analytics';
+            const s2 = skillsList[1] || 'ERP Systems';
+            const s3 = skillsList[2] || 'Reporting & KPIs';
+            const s4 = skillsList[3] || 'Process Automation';
+            const s5 = skillsList[4] || 'Quality Audits';
+            const validExps = (expList || []).filter(e => e && (e.role || e.company || e.duties));
+            const exp1 = validExps[0] || { role: shortRole, company: 'my current organization', dates: 'recent tenure', duties: '' };
+            const exp2 = validExps[1] || null;
+            const sameCompany = !!(exp2 && exp1.company && exp2.company && exp1.company.trim().toLowerCase() === exp2.company.trim().toLowerCase());
+            const validProjs = (projList || []).filter(p => p && p.title && p.title !== 'Project');
+            const proj1 = validProjs[0] || { title: `automated ${s1} & ${s3} KPI tracking workflow`, tools: `${s1}, ${s2}`, description: '' };
+            const proj2 = validProjs[1] || { title: `exception-monitoring dashboard using ${s2}`, tools: `${s2}, ${s3}`, description: '' };
+            const exp1Win = firstBulletSnippet(exp1.duties, `managing end-to-end ${s1} and ${s2} operations with strict audit accuracy`);
+
+            const skillTechBank = getSkillSpecificTechnicalItems(shortRole, industry, skillsList, exp1.company || 'our site');
+            const genericTechPool = [
+                {
+                    category: `3. Technical • ${s1}`,
+                    question: `You listed ${s1} on your resume. Explain a real edge case or error professionals often miss when working with ${s1}, and how you prevent it.`,
+                    whyAsked: `Separates hands-on ${shortRole} practitioners from beginners who only know theory.`,
+                    modelAnswer: `A common mistake with ${s1} is trusting raw source extracts without checking duplicate IDs, trailing spaces, or inconsistent units. Before any analysis leaves my desk, I run automated uniqueness, null-count, and control-total checks in ${s1} against the primary system ledger so anomalies are caught before stakeholders see them.`
+                },
+                {
+                    category: `3. Technical • ${s1} + ${s2}`,
+                    question: `How do you connect ${s1} and ${s2} into one repeatable reporting pipeline instead of doing manual copy-paste fixes every week?`,
+                    whyAsked: 'Checks automation mindset and end-to-end operational rigor.',
+                    modelAnswer: `I standardize the raw extract schema first so upstream fields never shift silently, apply repeatable transformation rules in ${s1}, and link validated outputs directly into ${s2} dashboards. Finally, I add a control-reconciliation summary card comparing raw input totals against dashboard totals so every refresh is self-auditing.`
+                },
+                {
+                    category: `3. Technical • ${s3}`,
+                    question: `How do you ensure 100% accuracy and audit readiness when senior leadership makes financial or operational decisions using your ${s3} outputs?`,
+                    whyAsked: `Critical in ${industry} roles where flawed metrics cause costly business errors.`,
+                    modelAnswer: `I follow a 3-checkpoint verification flow: first, tie record counts and sum totals back to the original ${s2 || 'ERP'} transaction report; second, run boundary/outlier checks on top-10 movers; and third, maintain clear versioned definitions so any audit question can be traced back to the exact timestamped source.`
+                },
+                {
+                    category: `3. Technical • ${s4}`,
+                    question: `Which weekly exception metrics or leading indicators do you build into ${s4} dashboards to catch bottlenecks before they miss SLAs?`,
+                    whyAsked: 'Evaluates proactive operational visibility versus late firefighting.',
+                    modelAnswer: `Instead of only reporting past-month totals, I track aging queues (open items > 48 hours), negative/zero-balance stock alerts, unbilled GRNs, and cycle-time drift week-over-week. Highlighting the top 5 outliers automatically lets site and operations teams resolve bottlenecks days before monthly deadlines.`
+                },
+                {
+                    category: `3. Technical • ${s5}`,
+                    question: `When adopting a new ${s5} tool or ${industry} workflow with no existing documentation, how do you ramp up and roll it out safely?`,
+                    whyAsked: 'Tests self-learning speed and low-risk execution discipline.',
+                    modelAnswer: `I start by reading official documentation and mapping data/compliance constraints, then test an isolated proof-of-concept on historical sample data to verify edge cases. Once output matches our trusted baseline 100%, I write a 1-page visual SOP and walk the team through a live demo before switching over.`
+                }
+            ];
+            // Merge skill-specific questions first, then pad to 5 technical questions
+            const combinedTech = [...skillTechBank];
+            for (let t = 0; t < genericTechPool.length && combinedTech.length < 5; t++) {
+                combinedTech.push(genericTechPool[t]);
+            }
+
+            const q8Item = exp2
+                ? {
+                    category: '2. Resume Deep-Dive',
+                    question: sameCompany
+                        ? `At ${exp1.company}, how did your scope and ownership evolve when you moved from "${exp2.role}" to "${exp1.role}"?`
+                        : `Comparing your role at ${exp2.company} (${exp2.role}) with ${exp1.company} (${exp1.role}), how did your technical ownership grow?`,
+                    whyAsked: 'Evaluates progression from tactical execution to wider process, analytical, or leadership responsibility.',
+                    modelAnswer: `In my earlier assignment as ${exp2.role}${sameCompany ? ` at ${exp2.company}` : ` at ${exp2.company}`}, my primary focus was accurate day-to-day execution and record discipline. Moving into ${exp1.role}, I expanded into designing standardized reporting workflows with ${s1} and ${s2}, eliminating manual bottlenecks across stakeholders, and owning executive KPI visibility.`
+                }
+                : {
+                    category: '2. Resume Deep-Dive',
+                    question: `Over your tenure at ${exp1.company || 'your organization'}, what is one manual process you completely redesigned using ${s1} or ${s2}?`,
+                    whyAsked: 'Checks continuous improvement mindset and hands-on initiative.',
+                    modelAnswer: `Early on, recurring tracking required manual consolidation across spreadsheets, which risked version mismatches. I replaced that with a clean structured workflow in ${s1} paired with automated checks in ${s2}, cutting reporting turnaround dramatically while giving managers real-time accuracy.`
+                };
+
             const bank = [
                 // PAGE 1: MOST COMMON SCREENING QUESTIONS (Q1-Q5)
                 {
                     category: '1. Most Common • Screening',
-                    question: `As your interviewer for this ${role} opening in ${industry}, walk me through your background — what makes your profile a strong fit right now?`,
-                    whyAsked: 'Opening #1 screening question asked in 95%+ of interviews to gauge clarity and role alignment.',
-                    modelAnswer: `Keep it to 90 seconds (Present-Past-Future): Mention your current/recent focus as ${exp1.role || role}, highlight measurable impact using ${s1} and ${s2}, and explain why this ${industry} team matches your next career step.`
+                    question: `Walk me through your background — why do you feel you're the right fit for this ${shortRole} position in ${industry}?`,
+                    whyAsked: 'The #1 opening question in 95%+ of interviews to check clarity, seniority, and role alignment.',
+                    modelAnswer: `I bring hands-on experience combining operational domain depth at ${exp1.company || 'enterprise sites'} with practical ${s1}, ${s2}, and ${s3} execution. Most recently as ${exp1.role}, I focused on ${exp1Win}. Now I'm eager to apply that exact blend of business discipline and analytical precision to deliver reliable dashboards and measurable efficiencies for your ${industry} team.`
                 },
                 {
                     category: '1. Most Common • Motivation',
-                    question: `Why are you targeting the ${role} designation specifically in the ${industry} sector?`,
-                    whyAsked: 'Checks genuine domain motivation versus mass-applying to every open job.',
-                    modelAnswer: `Connect ${industry} trends directly with your core strengths (${s1}, ${s3}). Reference a real problem this industry solves and how your hands-on experience in ${exp1.company || 'past teams'} prepares you from Day 1.`
+                    question: `Why are you specifically targeting a ${shortRole} role within ${industry} right now?`,
+                    whyAsked: 'Verifies genuine career direction rather than random job applications.',
+                    modelAnswer: `Working directly on large-scale ${exp1.company || 'operations'} workflows showed me how much cost and time get lost when raw operational data isn't cleaned and modeled properly. Moving deeper into ${industry} lets me bridge real ground-level domain context with ${s1} and ${s2} so leadership gets insights they can act on immediately.`
                 },
                 {
                     category: '1. Most Common • Core Value',
-                    question: `Looking at all your work experience on this resume, what is the single biggest achievement you are most proud of?`,
-                    whyAsked: 'Separates high performers with measurable outcomes from task-followers.',
-                    modelAnswer: `Pick one flagship result from ${exp1.company || 'your last role'}. State the baseline problem, the exact action you led with ${s1}, and the quantified outcome (%, time saved, revenue/cost, or accuracy gain).`
+                    question: `Looking at your work at ${exp1.company || 'your recent employer'}, what single achievement best proves the impact you can deliver here?`,
+                    whyAsked: 'Separates outcome-driven professionals from candidates who only list routine duties.',
+                    modelAnswer: `One highlight at ${exp1.company || 'my organization'} was ${exp1Win}. By structuring the underlying records properly with ${s1} and ${s2}, I eliminated recurring reconciliation gaps, accelerated management reporting turnaround, and gave project leadership reliable daily control over inventory and KPIs.`
                 },
                 {
                     category: '1. Most Common • Self-Awareness',
-                    question: `What are your strongest skills for a ${role} in ${industry}, and what is one skill area you are actively sharpening?`,
-                    whyAsked: 'Tests honesty, maturity, and whether your strengths match the job scorecard.',
-                    modelAnswer: `Highlight ${s1} and ${s2} as proven strengths backed by results. For growth, pick a secondary advanced topic (never a fatal flaw) and explain concrete steps or certifications you are completing now.`
+                    question: `What are your strongest technical/domain assets for this ${shortRole} role, and what capability are you currently leveling up?`,
+                    whyAsked: 'Assesses honest self-awareness, scorecard fit, and continuous learning.',
+                    modelAnswer: `My strongest edge is pairing deep ground-level process knowledge with ${s1}, ${s2}, and ${s3}—so I don't just build formulas, I understand what operational error a bad number represents. Currently, I'm sharpening advanced automation and scalable modeling patterns across ${s4 || s1} so I can handle even larger multi-site datasets effortlessly.`
                 },
                 {
-                    category: '1. Most Common • Hiring Pitch',
-                    question: `If we hire you today as our ${role}, what will you focus on during your first 30, 60, and 90 days?`,
-                    whyAsked: 'Shows business readiness, structured thinking, and speed to productivity.',
-                    modelAnswer: `Days 1–30: Audit ${industry} workflows, data/tools (${s1}), and stakeholder KPIs. Days 31–60: Deliver a quick win by optimizing one bottleneck. Days 61–90: Scale documented improvements across the team.`
+                    category: '1. Most Common • 30-60-90 Plan',
+                    question: `If we select you for this ${shortRole} position, what will you focus on in your first 30, 60, and 90 days?`,
+                    whyAsked: 'Measures structured onboarding thinking and speed to measurable ROI.',
+                    modelAnswer: `In the first 30 days, I will audit existing ${s1}/${s2} data sources, learn stakeholder KPI definitions, and shadow live workflows to spot data bottlenecks. By Day 60, I will deliver a clean quick-win automation or dashboard that cuts manual reconciliation time. By Day 90, I'll standardize documented checks and exception alerts across the broader team.`
                 },
 
                 // PAGE 2: RESUME & EXPERIENCE DEEP-DIVE (Q6-Q10)
                 {
                     category: '2. Resume Deep-Dive',
-                    question: `On your resume at ${exp1.company || 'your recent company'} (${exp1.dates || 'recent tenure'}), how did you measure success in your role as ${exp1.role || role}?`,
-                    whyAsked: 'Verifies whether your listed bullet points reflect real KPI ownership.',
-                    modelAnswer: `Name 2–3 exact KPIs you tracked (e.g., SLA turnaround, error rate, throughput, cost variance) and explain your review cadence with management.`
+                    question: `In your role as ${exp1.role} at ${exp1.company} (${exp1.dates || 'recent tenure'}), which exact KPIs defined your success each week?`,
+                    whyAsked: 'Validates whether your resume bullets reflect real, measurable KPI accountability.',
+                    modelAnswer: `Every week I tracked three core metrics: record/inventory accuracy versus physical counts, turnaround time (TAT) for daily issues and MIS reports, and open exception aging on pending reconciliations. Reviewing those side-by-side with site management kept discrepancies near zero.`
                 },
                 {
                     category: '2. Resume Deep-Dive',
-                    question: `Walk me through the hardest technical or operational problem you solved while at ${exp1.company || 'your last organization'}.`,
-                    whyAsked: 'Tests depth under scrutiny when probing your primary resume entry.',
-                    modelAnswer: `Detail the root-cause analysis you ran, why initial assumptions fell short, how you applied ${s1} / ${s2} to fix it permanently, and how you prevented recurrence.`
+                    question: `Walk me through the toughest data or operational discrepancy you resolved at ${exp1.company}. How did you prove the root cause?`,
+                    whyAsked: 'Tests real troubleshooting depth on your flagship experience entry.',
+                    modelAnswer: `When reported balances didn't align with physical verification at ${exp1.company}, I pulled line-by-line transaction logs rather than adjusting totals blindly. Cross-checking dates, document types, and unit conversions with ${s1}/${s2} exposed unposted staging entries and duplicate voucher timing, which I corrected and locked down with a pre-close check.`
+                },
+                q8Item,
+                {
+                    category: '2. Resume Deep-Dive',
+                    question: `Tell me about "${proj1.title}" (${proj1.tools || s1}). What architectural or logic choice did YOU personally own from start to finish?`,
+                    whyAsked: 'Confirms genuine individual ownership rather than generic team participation.',
+                    modelAnswer: `I personally designed the end-to-end structure for "${proj1.title}", from cleaning messy raw inputs and normalizing keys to setting up the final ${proj1.tools || s1} views. Choosing clean normalized tables over bloated nested formulas kept performance fast and made every KPI easily auditable.`
                 },
                 {
                     category: '2. Resume Deep-Dive',
-                    question: `Comparing your work at ${exp2.company || 'an earlier organization'} to ${exp1.company || 'your recent role'}, how did your responsibilities grow?`,
-                    whyAsked: 'Evaluates career progression, autonomy, and readiness for higher scope.',
-                    modelAnswer: `Contrast tactical execution in your earlier role (${exp2.role || 'early career'}) with broader process ownership, stakeholder alignment, and mentoring in your latest role.`
-                },
-                {
-                    category: '2. Resume Deep-Dive',
-                    question: `I see "${proj1.title}" listed under your projects using ${proj1.tools || s1}. What specific decision did YOU own end-to-end?`,
-                    whyAsked: 'Confirms individual contribution rather than team credit.',
-                    modelAnswer: `Clarify the exact architecture/workflow you designed personally, one key constraint you balanced, and why your implementation using ${proj1.tools || s1} worked cleanly.`
-                },
-                {
-                    category: '2. Resume Deep-Dive',
-                    question: `Tell me about "${proj2.title}" — if you had to rebuild or scale it 10x today for an enterprise ${industry} client, what would you change?`,
-                    whyAsked: 'Tests systems maturity and ability to learn retrospectively.',
-                    modelAnswer: `Acknowledge what worked well, then discuss scaling upgrades: stronger validation/testing, automation via ${s2}, clearer documentation, and monitoring alerts.`
+                    question: `Looking at "${proj2.title}", if you had to scale it 10x for multi-region ${industry} users tomorrow, what would you upgrade first?`,
+                    whyAsked: 'Evaluates enterprise scalability, governance, and architectural foresight.',
+                    modelAnswer: `To scale "${proj2.title}" 10x, I would separate data ingestion from the presentation layer, add automated schema/null assertions on every refresh, enforce row-level security for regional managers, and introduce an exception log so broken source rows never fail silently.`
                 },
 
                 // PAGE 3: TECHNICAL & SKILL MASTERY (Q11-Q15)
-                {
-                    category: '3. Technical & Skills',
-                    question: `You listed ${s1} on your resume. Explain a non-obvious edge case or mistake professionals often make when using ${s1} in ${industry}.`,
-                    whyAsked: 'Distinguishes hands-on practitioners from beginners who only read tutorials.',
-                    modelAnswer: `Describe a specific pitfall (e.g., unhandled edge inputs, performance bottlenecks, stale assumptions, or manual overrides) and demonstrate the clean best practice you enforce.`
-                },
-                {
-                    category: '3. Technical & Skills',
-                    question: `How do you integrate ${s1} with ${s2} to build a repeatable workflow rather than doing manual one-off fixes?`,
-                    whyAsked: 'Checks automation mindset and end-to-end engineering/operational rigor.',
-                    modelAnswer: `Explain input standardization, automated checks with ${s1}, pipeline handoff into ${s2}, and how you audit outputs with ${s3}.`
-                },
-                {
-                    category: '3. Technical & Skills',
-                    question: `How do you ensure accuracy, compliance, and auditability when working with ${s3} for management decisions?`,
-                    whyAsked: 'Critical in ${industry} roles where flawed metrics cost real money or compliance risk.',
-                    modelAnswer: `Explain your verification checklist: source reconciliation, boundary checks, peer review, and version-controlled audit logs.`
-                },
-                {
-                    category: '3. Technical & Skills',
-                    question: `Which metrics or dashboards powered by ${s4} do you rely on weekly to spot risks early before they escalate?`,
-                    whyAsked: 'Evaluates proactive operational visibility instead of firefighting.',
-                    modelAnswer: `Describe leading vs. lagging indicators you monitor (e.g., exception queues, cycle-time variance, SLA breaches) and threshold alerts you set.`
-                },
-                {
-                    category: '3. Technical & Skills',
-                    question: `When adopting a new ${s5} tool or ${industry} standard with zero prior playbook, how do you ramp up safely?`,
-                    whyAsked: 'Tests learning agility and low-risk execution discipline.',
-                    modelAnswer: `Review official specs/compliance constraints first, build a small isolated proof-of-concept, validate edge cases against real sample data, and document SOPs for the team.`
-                },
+                combinedTech[0],
+                combinedTech[1],
+                combinedTech[2],
+                combinedTech[3],
+                combinedTech[4],
 
                 // PAGE 4: INDUSTRY-SPECIFIC SCENARIOS & PROBLEM SOLVING (Q16-Q20)
                 {
                     category: '4. Industry Scenario',
-                    question: `Scenario: In ${industry}, a critical ${s1} workflow breaks or produces conflicting numbers 2 hours before a client/leadership review. What do you do step-by-step?`,
-                    whyAsked: 'Tests crisis triage, honesty, and calm troubleshooting under strict deadlines.',
-                    modelAnswer: `1) Freeze bad outputs and notify the lead immediately with an ETA. 2) Isolate recent changes/inputs to find the root cause. 3) Deploy a verified safe dataset/workaround for the review, then implement a permanent fix afterward.`
+                    question: `Scenario: Two hours before an executive review, your ${s1} report shows a sudden 18% spike that doesn't match operations' expectation. Walk me through your triage.`,
+                    whyAsked: 'Tests calm data validation, transparency, and root-cause speed under pressure.',
+                    modelAnswer: `First, I immediately inform the lead that we are validating an anomaly so nobody presents unverified numbers. Second, I check refresh timestamps, filter changes, and join row counts against yesterday's baseline to see if a duplicate join or late batch caused the jump. Within 20–30 minutes, we either isolate the bad upstream record cleanly or confirm the real operational spike with proof.`
                 },
                 {
                     category: '4. Industry Scenario',
-                    question: `Scenario: A senior stakeholder asks for an urgent shortcut that bypasses standard ${industry} ${s5} checks. How do you respond?`,
-                    whyAsked: 'Assesses ethics, regulatory integrity, and persuasive pushback skills.',
-                    modelAnswer: `Explain the concrete business/compliance risk neutrally, offer a fast compliant alternative that still meets their timeline, and document any executive sign-off transparently.`
+                    question: `Scenario: A senior manager demands an urgent spreadsheet workaround that skips standard audit and ${s5} verification checks. How do you handle it?`,
+                    whyAsked: 'Assesses professional integrity, risk awareness, and diplomatic pushback.',
+                    modelAnswer: `I acknowledge their deadline urgency without being rigid, clearly quantify the exact compliance or financial misstatement risk of skipping validation, and propose a fast 15-minute minimum verification check using automated totals. If leadership still overrides a control for an emergency interim view, I label it "Provisional / Unaudited" and log the approval transparently.`
                 },
                 {
                     category: '4. Industry Scenario',
-                    question: `Scenario: You inherit messy, undocumented ${s3} records/systems from a previous ${role}. How do you clean and stabilize them in Week 1?`,
-                    whyAsked: 'Reflects real workplace conditions in fast-moving teams.',
-                    modelAnswer: `Baseline what currently drives critical operations, quarantine broken records, create a simple schema/checklist first, automate top recurring cleanups, and tag edge cases for review.`
+                    question: `Scenario: You inherit messy, undocumented ${s3} spreadsheets and legacy queries left behind by a previous team member. What is your Week-1 cleanup plan?`,
+                    whyAsked: 'Reflects real-world onboarding when taking over undocumented workflows.',
+                    modelAnswer: `First, I interview downstream report consumers to identify which 20% of outputs actually drive decisions today. Next, I archive an untouched backup, map every formula/query dependency, replace hardcoded overrides with transparent lookup tables, and document a clean runbook before touching anything in production.`
                 },
                 {
                     category: '4. Industry Scenario',
-                    question: `Scenario: You notice two teams in your ${industry} org tracking the exact same KPI differently, causing conflicting reports. How do you align them?`,
-                    whyAsked: 'Tests data governance, diplomacy, and executive alignment.',
-                    modelAnswer: `Map both definitions side-by-side without blame, trace why each team calculates it differently, propose one single source of truth tied to business outcomes, and get shared sign-off.`
+                    question: `Scenario: Two departments in our ${industry} org report conflicting KPIs for the exact same month (e.g., Operations vs. Finance). How do you align them?`,
+                    whyAsked: 'Tests data governance, neutrality, and stakeholder alignment.',
+                    modelAnswer: `I bring both owners together and put both formulas/SQL filters side-by-side without blame—usually discrepancies come from cutoff timing (invoice date vs. GRN date) or canceled-order exclusions. Once we agree on one official business definition tied to leadership goals, I publish it in a shared data dictionary and retire the duplicate calculation.`
                 },
                 {
                     category: '4. Industry Scenario',
-                    question: `Scenario: Budget and headcount are frozen this quarter, yet workload increases by 30% for your ${role} function. How do you protect quality?`,
-                    whyAsked: 'Tests leverage, prioritization, and operational creativity.',
-                    modelAnswer: `Eliminate low-value manual reporting, automate repetitive ${s1}/${s2} steps, renegotiate non-critical SLAs using priority tiers, and standardize templates.`
+                    question: `Scenario: Reporting volume increases by 30% this quarter with zero extra headcount. How do you redesign your ${shortRole} workflows to protect accuracy?`,
+                    whyAsked: 'Tests prioritization, automation leverage, and elimination of low-ROI work.',
+                    modelAnswer: `I first audit recurring ad-hoc requests and convert the top 3 repeat questions into self-serve ${s2 || s1} views so stakeholders stop waiting on manual pulls. Then I automate ingestion and variance checks using ${s1}, and batch non-urgent requests into fixed SLAs so critical controls never slip.`
                 },
 
                 // PAGE 5: BEHAVIORAL & STAKEHOLDER COLLABORATION (STAR) (Q21-Q25)
                 {
                     category: '5. Behavioral (STAR)',
-                    question: `Tell me about a time you disagreed strongly with a manager or peer on a ${role} decision. How did you resolve it?`,
-                    whyAsked: 'Evaluates emotional intelligence, data-backed persuasion, and ego control.',
-                    modelAnswer: `STAR: Focus on facts and shared goals rather than personal opinion. Explain how you presented metrics, listened to their constraint, tested a compromise, and committed cleanly once decided.`
+                    question: `Tell me about a time you disagreed with a manager or senior stakeholder over a workflow or data conclusion. How did you handle it?`,
+                    whyAsked: 'Evaluates data-backed persuasion, composure, and professionalism.',
+                    modelAnswer: `When a stakeholder challenged a variance figure from our site tracking, instead of arguing opinion, I pulled 30 days of underlying voucher timestamps and walked them through two concrete sample cases side-by-side. Seeing the exact transaction trail resolved the disagreement immediately, and we adopted that same verification view across weekly reviews.`
                 },
                 {
                     category: '5. Behavioral (STAR)',
-                    question: `Describe a mistake or missed target in your career. What happened and what permanent system did you build afterward?`,
-                    whyAsked: 'Red-flag check for blame-shifting vs. genuine accountability.',
-                    modelAnswer: `Own the mistake directly in 2 sentences, show the immediate recovery action you took, and spend 70% of your answer on the checklist/automation you introduced so it never recurred.`
+                    question: `Describe a mistake or missed detail from earlier in your career. What happened, and what permanent safeguard did you put in place afterward?`,
+                    whyAsked: 'Red-flag check for ownership vs. blaming others, plus process maturity.',
+                    modelAnswer: `Early on, a manual copy-paste into a summary tracker dropped the last few rows during an urgent update. I caught it during final check, notified my manager right away with the corrected file, and immediately switched the sheet to automated Power Query / structured table references with a built-in row-count checksum so manual truncation can never happen again.`
                 },
                 {
                     category: '5. Behavioral (STAR)',
-                    question: `Give an example of translating complex ${s1} findings into plain business language for a non-technical stakeholder.`,
-                    whyAsked: 'Essential for senior ${role} effectiveness across departments.',
-                    modelAnswer: `Lead with the business decision ("Save ₹X or reduce delays by Y%"), keep technical jargon to a minimum, and use clear visual comparisons.`
+                    question: `Give an example of explaining complex ${s1} or ${s2} findings in plain business language to non-technical site or management leaders.`,
+                    whyAsked: `Essential for ${shortRole} effectiveness across non-technical stakeholders.`,
+                    modelAnswer: `Rather than talking about query joins or formula logic, I lead with the business outcome—for example, showing which 10 items drive 75% of holding cost or turnaround delay on one clean visual card. Focusing on "what needs action today and how much cost/time it saves" always gets instant alignment.`
                 },
                 {
                     category: '5. Behavioral (STAR)',
-                    question: `Tell me about a time you had to juggle 3 urgent deadlines simultaneously. How did you decide what came first?`,
-                    whyAsked: 'Checks calm prioritization frameworks (impact vs. urgency).',
-                    modelAnswer: `Show a deliberate framework: ranked by customer/compliance impact, delegated or batched routine items, communicated realistic ETAs early, and hit all core deliverables.`
+                    question: `Tell me about juggling multiple urgent reporting and operational deadlines on the same day. How did you prioritize without errors?`,
+                    whyAsked: 'Checks calm triage under competing deadlines.',
+                    modelAnswer: `I list every deliverable and rank them by compliance/decision deadline first—month-end management sign-offs and live site blockers go first, while exploratory requests get realistic confirmed ETAs upfront. Automating our core templates with ${s1} lets me turn high-priority checks around calmly without sacrificing verification.`
                 },
                 {
                     category: '5. Behavioral (STAR)',
-                    question: `Describe a moment you helped onboard, train, or unblock a struggling teammate without being asked.`,
-                    whyAsked: 'Reveals leadership potential and team multiplier behavior.',
-                    modelAnswer: `Explain the bottleneck they faced, how you walked through a reusable checklist/pairing session instead of just doing it for them, and how fast their output improved.`
+                    question: `Share a time you noticed a teammate struggling with a tool or process and stepped in to help without being asked.`,
+                    whyAsked: 'Reveals mentorship, humility, and team-multiplier behavior.',
+                    modelAnswer: `When a colleague spent half a day reconciling inventory sheets manually, I sat with them for 30 minutes, built a clean reusable template with dynamic lookups and conditional highlighting, and recorded step-by-step notes so they could finish the same reconciliation in under 20 minutes going forward.`
                 },
 
                 // PAGE 6: LEADERSHIP, CULTURE FIT & CLOSING (Q26-Q30)
                 {
                     category: '6. Strategy & Closing',
-                    question: `What major trend or disruption in ${industry} over the next 2 years will most affect a ${role}, and how are you preparing?`,
-                    whyAsked: 'Tests forward-looking commercial awareness and AI/industry adaptability.',
-                    modelAnswer: `Discuss automation/AI tooling, stricter data/regulatory expectations, or margin efficiency in ${industry}, and explain how your upskilling in ${s1} keeps you ahead.`
+                    question: `How do you see AI and modern automation changing ${shortRole} work in ${industry} over the next 2 years, and how are you adapting?`,
+                    whyAsked: 'Tests forward-looking industry awareness and continuous upskilling.',
+                    modelAnswer: `Routine data formatting and basic query drafting are being accelerated rapidly by AI, which raises the bar on data modeling, business domain judgment, and metric governance. I actively use modern tools to speed up prototyping while double-checking every join, KPI definition, and compliance control myself using ${s1} and ${s2}.`
                 },
                 {
                     category: '6. Strategy & Closing',
-                    question: `What type of work culture and management style brings out your best work as a ${role}?`,
-                    whyAsked: 'Checks mutual team compatibility without asking prohibited personal questions.',
-                    modelAnswer: `Highlight clear ownership, constructive feedback loops, transparent KPIs, and collaborative cross-functional execution.`
+                    question: `What kind of team culture and management communication brings out your strongest performance?`,
+                    whyAsked: 'Assesses work-style alignment without asking restricted personal questions.',
+                    modelAnswer: `I thrive in teams that value clear ownership, honest numbers over guesswork, and direct feedback. Knowing what business decision a report or workflow needs to drive helps me design cleaner, faster solutions and stay proactive with stakeholders.`
                 },
                 {
                     category: '6. Strategy & Closing',
-                    question: `What are your compensation expectations and availability/notice timeline if selected for this ${role} role?`,
-                    whyAsked: 'Confirms budget alignment and realistic onboarding dates early.',
-                    modelAnswer: `Provide a well-researched market range tailored to ${industry} and role scope while emphasizing enthusiasm for total growth, and give your exact notice/buyout clarity.`
+                    question: `What are your notice period / joining timeline and compensation expectations for this ${shortRole} role?`,
+                    whyAsked: 'Aligns hiring timeline and budget expectations early.',
+                    modelAnswer: `My notice period and exact joining availability are aligned with standard transitions, and I'm open to discussing any realistic early-release flexibility if needed. On compensation, I'm targeting a fair market package aligned with the ${shortRole} scope, total growth opportunity, and your internal band for this level.`
                 },
                 {
                     category: '6. Strategy & Closing',
-                    question: `Is there anything on your resume or in our ${focus} discussion that you feel we haven't covered yet?`,
-                    whyAsked: 'Final opportunity to highlight an overlooked strength or clear up any subtle doubt.',
-                    modelAnswer: `Use 30 seconds to reinforce one high-ROI skill (${s2}/${s3}) or project achievement you didn't get to spotlight yet.`
+                    question: `Is there a strength or project detail from your resume that we haven't discussed yet that you want our panel to remember?`,
+                    whyAsked: 'Gives you a final chance to reinforce your strongest differentiator.',
+                    modelAnswer: `One thing I'd emphasize is my combination of real on-site operational discipline at ${exp1.company || 'enterprise projects'} and analytical tooling across ${s1}, ${s2}, and ${s3}. Because I understand how transactions actually happen on the ground, I catch data anomalies fast and build reports teams genuinely trust.`
                 },
                 {
                     category: '6. Strategy & Closing',
-                    question: `Before we wrap up: What 2 smart questions would YOU ask your interviewer about this ${role} and ${industry} roadmap?`,
-                    whyAsked: 'Candidates who ask sharp questions stand out in the top 5% of applicants.',
-                    modelAnswer: `Ask: 1) "What is the #1 bottleneck the new ${role} needs to solve in the first 90 days?" 2) "How does this team measure success at the 6-month performance review?"`
+                    question: `Before we close — what 2 thoughtful questions do YOU have for us about this ${shortRole} role or our ${industry} team?`,
+                    whyAsked: 'Top candidates ask sharp, forward-looking questions that show real commercial maturity.',
+                    modelAnswer: `First: "What is the single messiest reporting or workflow bottleneck you'd want the new ${shortRole} to stabilize in the first 90 days?" Second: "How does this team currently align operational ERP data with leadership KPIs—and what does success look like at the 6-month mark?"`
                 }
             ];
 
@@ -7530,13 +7735,14 @@ window.onload = async function() {
         }
 
         async function fetchAiBatch(role, industry, focus, skillsList, expSummary, projSummary, jd, batchNum) {
+            const shortRole = cleanShortRole(role);
             const batchDesc = batchNum === 1
-                ? 'Questions 1 to 15: Start strictly with Q1-Q5 MOST COMMON screening & opener questions ("Walk me through your resume", "Why this role/industry?", "Biggest achievement", "Strengths/growth", "30-60-90 day plan"), followed by Q6-Q10 Resume Experience & Project Deep-Dive, and Q11-Q15 Core Technical/Skill Mastery.'
-                : 'Questions 16 to 30: Generate Q16-Q20 Real-World Industry Scenarios & Problem Solving, Q21-Q25 STAR Behavioral & Stakeholder questions, and Q26-Q30 Domain Strategy, Work Style & Closing Interview Questions.';
+                ? 'Questions 1 to 15: Start strictly with Q1-Q5 MOST COMMON screening & opener questions (Walk me through your background, Why this role/industry, Flagship achievement, Strengths/growth area, 30-60-90 day plan), followed by Q6-Q10 Resume Experience & Project Deep-Dive (probing their EXACT companies, job titles, timelines, and projects listed below), and Q11-Q15 Deep Role-Specific Technical/Tool Questions testing their exact skills.'
+                : 'Questions 16 to 30: Generate Q16-Q20 Real-World Industry Scenarios & Crisis Triage, Q21-Q25 STAR Behavioral & Stakeholder Collaboration questions, and Q26-Q30 Industry Trends, Work Style, Joining/Comp & Candidate Closing Questions.';
 
-            const prompt = `Act strictly as an experienced Senior Hiring Manager & Panel Interviewer conducting an interview for the designation "${role}" in the "${industry}" industry.
+            const prompt = `Act strictly as an experienced Senior Hiring Manager & Technical Panel Interviewer in the "${industry}" industry hiring for "${shortRole}" (full resume headline: "${role}").
 Interview Focus: ${focus}
-Candidate Resume Skills: ${skillsList.join(', ')}
+Candidate Verified Skills/Tools: ${skillsList.join(', ')}
 Candidate Work Experience:
 ${expSummary || 'Not specified'}
 Candidate Projects:
@@ -7544,12 +7750,13 @@ ${projSummary || 'Not specified'}
 Target Job Description:
 ${jd.slice(0, 800) || 'Standard industry benchmarks'}
 
-TASK: Generate EXACTLY 15 realistic interviewer questions for ${batchDesc}
-STRICT RULES:
-1. Speak in natural first-person interviewer persona tailored to ${role} in ${industry}.
+TASK: Generate EXACTLY 15 original, hyper-specific interview Q&As for ${batchDesc}
+CRITICAL QUALITY RULES (MUST FOLLOW 100%):
+1. Every question must sound like a real senior interviewer speaking naturally to THIS exact candidate (mention their actual tools like ${skillsList.slice(0, 4).join(', ')} and their real companies/projects; do NOT repeat a giant pipe-separated headline verbatim inside every question).
 2. Most common high-probability questions MUST come first in Batch 1.
-3. Follow all EEO / government anti-discrimination laws (strictly role, skill & competency questions; NEVER ask about age, gender, religion, marital status, caste, nationality, or health).
-4. Return ONLY a valid JSON array of 15 objects with exact keys:
+3. For EVERY "modelAnswer", write a COMPLETE, READY-TO-SPEAK FIRST-PERSON ANSWER ("I ...") in 3–5 concrete sentences grounded in THIS candidate's real companies, projects, and tools. NEVER write generic coaching instructions like "Keep it to 90 seconds" or "Name 2-3 KPIs you tracked".
+4. Follow all EEO / government anti-discrimination laws (strictly role, skill & competency questions; NEVER ask age, gender, religion, marital status, caste, nationality, or health).
+5. Return ONLY a valid JSON array of 15 objects with exact keys:
 [{"id":"q${batchNum === 1 ? '1' : '16'}","category":"...","question":"...","whyAsked":"...","modelAnswer":"..."}]`;
 
             const headers = (typeof getGeminiApiHeaders === 'function') ? getGeminiApiHeaders() : { 'Content-Type': 'application/json' };
@@ -7564,7 +7771,8 @@ STRICT RULES:
             if (!res.ok) return null;
             const data = await res.json();
             const rawText = (typeof extractGeminiText === 'function') ? extractGeminiText(data) : (data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
-            const parsed = (typeof extractJsonFromText === 'function') ? extractJsonFromText(rawText) : JSON.parse(rawText);
+            let parsed = (typeof extractJsonFromText === 'function') ? extractJsonFromText(rawText) : JSON.parse(rawText);
+            if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.questions)) parsed = parsed.questions;
             if (!Array.isArray(parsed) || parsed.length < 5) return null;
             return parsed.map((q, idx) => ({
                 id: sanitizeSafeId(q.id, (batchNum === 1 ? 0 : 15) + idx),
@@ -7572,7 +7780,7 @@ STRICT RULES:
                 question: String(q.question || ''),
                 whyAsked: String(q.whyAsked || ''),
                 modelAnswer: String(q.modelAnswer || '')
-            })).filter(q => q.question);
+            })).filter(q => q.question && q.modelAnswer);
         }
 
         window.generateSubscriptionInterviewQA = async function(forceRefresh) {
@@ -7586,13 +7794,16 @@ STRICT RULES:
             const industry = document.getElementById('interviewIndustrySelect')?.value || 'Management & General Corporate';
             const focus = document.getElementById('interviewRoundSelect')?.value || 'All Rounds (HR + Technical + Resume)';
             const skillsRaw = (document.getElementById('formSkillsList')?.value || '').trim();
-            const skillsList = (skillsRaw ? skillsRaw.split(',') : (engineState?.skills || [])).map(s => s.trim()).filter(Boolean);
             const jd = (document.getElementById('jobDescriptionTarget')?.value || '').trim();
-            const expSummary = (engineState?.experience || []).filter(e => e && (e.company || e.role)).slice(0, 3).map(e => `${e.role} at ${e.company} (${e.dates || ''}): ${(e.duties || '').slice(0, 220)}`).join('\n');
-            const projSummary = (engineState?.projects || []).filter(p => p && p.title).slice(0, 2).map(p => `${p.title} [${p.tools || ''}]: ${(p.description || '').slice(0, 180)}`).join('\n');
+            const summaryText = (document.getElementById('formSummary')?.value || engineState?.summary || '').trim();
+            const skillsList = extractEffectiveSkills(role, skillsRaw, engineState?.experience || [], engineState?.projects || [], summaryText, jd);
+            const curSig = computeInterviewSignature(role, industry, focus, skillsRaw, jd);
+
+            const expSummary = (engineState?.experience || []).filter(e => e && (e.company || e.role || e.duties)).slice(0, 4).map(e => `${e.role || 'Role'} at ${e.company || 'Organization'} (${e.dates || ''}): ${(e.duties || '').slice(0, 260)}`).join('\n');
+            const projSummary = (engineState?.projects || []).filter(p => p && p.title && p.title !== 'Project').slice(0, 3).map(p => `${p.title} [${p.tools || ''}]: ${(p.description || '').slice(0, 200)}`).join('\n');
 
             if (btn) { btn.innerText = '⏳ Generating 30 Q&A...'; btn.disabled = true; }
-            if (listEl) listEl.innerHTML = `<div class="text-center text-xs text-amber-300 py-10 font-bold">🤖 Your ${escLocal(industry)} Hiring Manager is preparing 30 tailored Q&amp;As for ${escLocal(role)} (most common questions first)...</div>`;
+            if (listEl) listEl.innerHTML = `<div class="text-center text-xs text-amber-300 py-10 font-bold">🤖 Your ${escLocal(industry)} Hiring Manager is crafting 30 original Q&amp;As + full speakable answers for ${escLocal(cleanShortRole(role))}...</div>`;
 
             let finalItems = [];
             try {
@@ -7608,7 +7819,7 @@ STRICT RULES:
             }
 
             // Guarantee at least 30 crisp, non-empty interviewer questions ordered most-common-first
-            const fallback30 = buildSmartFallback30QA(role, industry, focus, skillsList, engineState?.experience || [], engineState?.projects || []);
+            const fallback30 = buildSmartFallback30QA(role, industry, focus, skillsList, engineState?.experience || [], engineState?.projects || [], summaryText);
             if (finalItems.length < 30) {
                 const existingQs = new Set(finalItems.map(x => x.question.toLowerCase()));
                 for (let i = 0; i < fallback30.length && finalItems.length < 30; i++) {
@@ -7624,12 +7835,14 @@ STRICT RULES:
             }));
 
             const prev = loadTrackerState();
-            const practicedMap = forceRefresh ? {} : (prev.practiced || {});
-            const notesMap = forceRefresh ? {} : (prev.notes || {});
+            const keepProgress = !forceRefresh && prev.signature === curSig;
+            const practicedMap = keepProgress ? (prev.practiced || {}) : {};
+            const notesMap = keepProgress ? (prev.notes || {}) : {};
             const nextState = {
                 role,
                 industry,
                 focus,
+                signature: curSig,
                 currentPage: 1,
                 items: finalItems,
                 practiced: practicedMap,
@@ -7805,6 +8018,16 @@ ${note}`);
 
         document.getElementById('interviewIndustrySelect')?.addEventListener('change', function() {
             this.dataset.userPicked = '1';
+            const modal = document.getElementById('dpdInterviewPrepModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                window.generateSubscriptionInterviewQA(false);
+            }
+        });
+        document.getElementById('interviewRoundSelect')?.addEventListener('change', function() {
+            const modal = document.getElementById('dpdInterviewPrepModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                window.generateSubscriptionInterviewQA(false);
+            }
         });
     })();
     </script>
