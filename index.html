@@ -6,14 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- Primary SEO & Keyword Optimization -->
-    <title>AI Resume Builder for All Industries | 100% ATS-Approved</title>
-    <meta name="description" content="Stop failing automated scans. Build 100% ATS-approved resumes tailored for job seekers across all industries in minutes. USA, UK, India, and Dubai (UAE) compliant formats.">
-    <meta name="keywords" content="AI resume builder, 100% ATS-approved resume builder, resume builder for all industries, career transition resume, resume builder India, US ATS resume, UK CV format, Dubai UAE resume">
+    <title>DPD AI Resume — Free ATS Resume Checker &amp; Builder (India, USA, UK, Dubai)</title>
+    <meta name="description" content="Check your ATS resume score free in 10 seconds with no sign-up. Build 100% pure-text ATS-approved resumes across 11 templates for India, USA, UK &amp; Dubai, plus 30 AI Interview Q&amp;As.">
+    <meta name="keywords" content="free ATS resume checker, AI resume builder, 100% ATS-approved resume builder, fresher resume format India, Dubai UAE CV format, US 1 page ATS resume, UK CV format, interview preparation Q&amp;A">
     
     <!-- Open Graph / Facebook / LinkedIn Preview Tags -->
-    <meta property="og:title" content="DPD AI Resume — 100% ATS-Approved Builder" />
-    <meta property="og:description" content="Free AI-powered tool to build ATS-optimized resumes for all job seekers across industries." />
-    <meta property="og:url" content="https://dpdai-resume.vercel.app" />
+    <meta property="og:title" content="DPD AI Resume — Free ATS Resume Checker &amp; 100% ATS Builder" />
+    <meta property="og:description" content="Test your resume against Workday, Taleo &amp; Naukri ATS filters free. 11 templates, 4 country formats &amp; 30 AI Interview Q&amp;As." />
+    <meta property="og:url" content="https://dpdai-resume.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DPD AI Resume Builder" />
     
@@ -21,6 +21,13 @@
     <meta property="og:image" content="https://dpdai-resume.vercel.app/banner.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DPD AI Resume Builder — 100% ATS Approved Resumes &amp; 30 AI Interview Q&amp;As" />
+
+    <!-- Twitter / X & WhatsApp Large Summary Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DPD AI Resume — Free ATS Score Checker &amp; AI Builder" />
+    <meta name="twitter:description" content="Check your ATS score free (no sign-up), optimize bullets with AI, and unlock clean PDF/Word + 30 Interview Q&amp;As from ₹39." />
+    <meta name="twitter:image" content="https://dpdai-resume.vercel.app/banner.jpg" />
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://dpdai-resume.vercel.app/" />
@@ -79,7 +86,23 @@
           "name": "How much does clean unwatermarked PDF and Word export cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Weekly Access Pass is ₹39 for 7 days unlimited downloads, and Monthly Unlimited Pass is ₹99 for 30 days including unlimited AI bullet optimization and AI Cover Letters."
+            "text": "Weekly Access Pass is ₹39 for 7 days unlimited downloads, and Monthly Unlimited Pass is ₹99 for 30 days including unlimited AI bullet optimization, AI Cover Letters, and 30 role-specific AI Interview Prep Q&As."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does DPD AI Resume include tailored Interview Preparation questions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Weekly (₹39) and Monthly (₹99) pass holders unlock 30 role- and industry-specific interviewer questions ordered most-common first, with first-person STAR answers and an auto-saved readiness tracker."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do visual skill bars and multi-column Canva resumes fail ATS software?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Automated Workday, Taleo, and Naukri scanners read plain text streams and skip graphic skill sliders or floating text boxes. All 11 DPD templates use pure-text recruiter structures for 96%+ ATS readability."
           }
         }
       ]
@@ -616,6 +639,14 @@
                         <span>➔</span>
                     </button>
                 </div>
+                <!-- Viral Peer-Share Loop (WhatsApp & LinkedIn) -->
+                <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-300 font-semibold">Help job-seeking friends test their CV too:</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="shareAtsResultOnSocial('whatsapp')" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 font-bold cursor-pointer">💬 Share on WhatsApp</button>
+                        <button type="button" onclick="shareAtsResultOnSocial('linkedin')" class="px-2.5 py-1 rounded-lg bg-blue-950/90 hover:bg-blue-900 border border-blue-500/50 text-blue-300 font-bold cursor-pointer">🔗 Share on LinkedIn</button>
+                    </div>
+                </div>
             </div>
             
             <div onclick="enterResumeBuilderStudio()" class="mt-8 bg-[#0E1C14]/80 hover:bg-[#14281D]/90 border border-[#DFB76C]/25 hover:border-[#DFB76C]/60 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 cursor-pointer transition-all shadow-xl text-left group">
@@ -861,6 +892,18 @@
                 </div>
                 <div class="mt-5 pt-4 border-t border-[#183124] text-[11px] text-[#8FA897] leading-relaxed">
                     <strong class="text-slate-200">Built for Global Job Seekers:</strong> Whether you are applying in Bengaluru/Mumbai on Naukri &amp; LinkedIn, targeting US 1-Page ATS roles on Workday &amp; Greenhouse, submitting a British Executive CV in London, or preparing a Gulf-compliant Dubai Dossier, DPD AI Resume structures every line for 100% automated readability and executive polish.
+                </div>
+                <div class="mt-4 pt-3 border-t border-[#183124]/70 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[#8FA897]">
+                    <span class="text-slate-200 font-bold">Free ATS &amp; Career Guides:</span>
+                    <a href="ats-resume-checker-free.html" class="text-[#DFB76C] hover:underline">Free ATS Score Checker</a>
+                    <span>•</span>
+                    <a href="fresher-resume-format-india.html" class="text-[#DFB76C] hover:underline">Fresher Resume Format India</a>
+                    <span>•</span>
+                    <a href="dubai-uae-cv-format.html" class="text-[#DFB76C] hover:underline">Dubai &amp; UAE CV Format</a>
+                    <span>•</span>
+                    <a href="usa-uk-ats-resume-format.html" class="text-[#DFB76C] hover:underline">USA 1-Page &amp; UK CV Guide</a>
+                    <span>•</span>
+                    <a href="manual.html" class="text-[#DFB76C] hover:underline">Complete User Manual</a>
                 </div>
             </div>
         </div>
@@ -1976,6 +2019,17 @@ function unlockPassFromAuditModal(plan = 39) {
         if (typeof selectSubscriptionPlan === 'function') {
             selectSubscriptionPlan(plan);
         }
+    }
+}
+
+function shareAtsResultOnSocial(platform) {
+    const scoreTxt = document.getElementById('inlineCoverScoreBadge')?.innerText || 'ATS Score Checked';
+    const siteUrl = 'https://dpdai-resume.vercel.app/';
+    const shareMsg = `Just checked my resume on DPD AI Resume (${scoreTxt}) — 100% free ATS scan + 11 templates for India, USA, UK & Dubai! Try it here: ${siteUrl}`;
+    if (platform === 'whatsapp') {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareMsg), '_blank', 'noopener,noreferrer');
+    } else if (platform === 'linkedin') {
+        window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(siteUrl), '_blank', 'noopener,noreferrer');
     }
 }
 
