@@ -2,67 +2,91 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://dpdai-resume.vercel.app/</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/ats-resume-for-freshers</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/manual.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dpdai-resume.vercel.app/ats-resume-for-freshers.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/tcs-nqt-ats-resume-format</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/data-analyst-ats-resume-builder.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/wipro-infosys-off-campus-resume</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/dubai-gulf-ats-resume-builder.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/data-analyst-ats-resume-builder</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/gulf-uae-nursing-and-hospitality-cv.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/accountant-tally-ats-resume</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/mechanical-engineer-ats-resume.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/mechanical-engineer-ats-resume</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/naukri-ats-score-checker.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/store-and-supply-chain-resume-format</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/store-and-supply-chain-resume-format.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/naukri-ats-score-checker</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/tcs-nqt-ats-resume-format.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/dubai-gulf-ats-resume-builder</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/wipro-infosys-off-campus-resume.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dpdai-resume.vercel.app/gulf-uae-nursing-and-hospitality-cv</loc>
-    <lastmod>2026-11-10</lastmod>
+    <loc>https://dpdai-resume.vercel.app/ats-resume-checker-free.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dpdai-resume.vercel.app/fresher-resume-format-india.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dpdai-resume.vercel.app/dubai-uae-cv-format.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dpdai-resume.vercel.app/usa-uk-ats-resume-format.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
